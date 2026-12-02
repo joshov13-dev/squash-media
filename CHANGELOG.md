@@ -2,6 +2,11 @@
 
 Each version's downloads are on its [release page](https://github.com/joshov13-dev/squash-media/releases). Versions up to 0.4.0 were called SquashForge.
 
+## 0.6.1 (2 December 2026)
+
+- **Up to 1080p** goal: videos above 1080p come down to 1080p (short side, so portrait works too), smaller ones keep their size, all in high-quality H.265 with the original frame rate and audio. `--goal 1080p` on the command line.
+- Tests confirm Replace mode never swaps in a bigger file; the user guide says so.
+
 ## 0.6.0 (2 December 2026)
 
 - **One window** replaces the Simple and Normal views. Files sit on a shelf with price tags showing the old size, the new size and the saving. Goals are six tiles; everything else is under Fine-tune.
