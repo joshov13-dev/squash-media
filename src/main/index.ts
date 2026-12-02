@@ -1,5 +1,5 @@
 import './threadpool'
-import { app, BrowserWindow, dialog, ipcMain, Notification, powerSaveBlocker, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, Notification, powerSaveBlocker, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
 import { formatBytes } from '@shared/format'
@@ -23,7 +23,9 @@ let mainWindow: BrowserWindow | null = null
 let monitor: SystemMonitor | null = null
 let queue: JobQueue | null = null
 
-const BACKGROUND = '#121110'
+// Behind the window before the page paints, and the title bar buttons on Windows and Linux.
+const SHELL = '#145c43'
+const background = (): string => (nativeTheme.shouldUseDarkColors ? '#0f1312' : '#e6e9ec')
 
 function send(channel: string, payload: unknown): void {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload)
@@ -104,10 +106,14 @@ export function isTrustedLink(url: string): boolean {
   }
 }
 
+// Automated checks run the real app with no window on screen and no sound,
+// so they never take focus from whatever the person is doing.
+const headless = process.env.SQUASHMEDIA_HEADLESS === '1'
+
 /** Poll the CPU and graphics card only while the window is on screen or files are being compressed. */
 function followVisibility(): void {
   if (!monitor) return
-  const visible = !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()
+  const visible = headless || (!!mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized())
   if (visible || wasActive) monitor.start()
   else monitor.stop()
 }
@@ -120,25 +126,24 @@ function createWindow(): void {
     minWidth: 1060,
     minHeight: 680,
     show: false,
-    backgroundColor: BACKGROUND,
+    backgroundColor: background(),
     title: 'SquashMedia',
     autoHideMenuBar: true,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
-    ...(isMac ? {} : { titleBarOverlay: { color: BACKGROUND, symbolColor: '#aca69c', height: 44 } }),
+    ...(isMac ? {} : { titleBarOverlay: { color: SHELL, symbolColor: '#ffffff', height: 44 } }),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: false,
+      // A hidden window still has to paint for automated screenshots.
+      backgroundThrottling: !headless,
     },
   })
 
   // Started at sign-in: sit in the taskbar so watched folders keep working.
   const hidden = process.argv.includes('--hidden')
-  // Automated checks run the real app with no window on screen and no sound,
-  // so they never take focus from whatever the person is doing.
-  const headless = process.env.SQUASHMEDIA_HEADLESS === '1'
   if (headless) mainWindow.webContents.setAudioMuted(true)
   mainWindow.on('ready-to-show', () => {
     if (headless) return

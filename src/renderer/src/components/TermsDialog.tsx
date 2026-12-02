@@ -5,11 +5,11 @@ import { api } from '@renderer/lib/api'
 import { useQueue } from '@renderer/store/queueStore'
 import { useSettings } from '@renderer/store/settingsStore'
 import { useSystem } from '@renderer/store/systemStore'
-import { Button } from './ui/controls'
+import { Button, Segmented } from './ui/controls'
 
 const HEADINGS = {
   'first-run': { title: 'Welcome to SquashMedia', lead: 'It makes photos and videos smaller, right here on your computer. Before you start:' },
-  expired: { title: 'A quick check-in', lead: 'It’s been six months, so here are the terms again. Nothing else has changed.' },
+  expired: { title: 'Terms reminder', lead: 'It’s been six months, so here are the terms again. Nothing else has changed.' },
   changed: { title: 'The terms have changed', lead: 'Please read the updated terms before carrying on.' },
 } as const
 
@@ -24,6 +24,8 @@ export function TermsDialog() {
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const theme = useSettings((s) => s.theme)
+  const setTheme = useSettings((s) => s.setTheme)
 
   if (!terms?.needed || !terms.reason) return null
   const heading = HEADINGS[terms.reason]
@@ -33,9 +35,6 @@ export function TermsDialog() {
     setError(null)
     try {
       setTerms(await api.acceptTerms())
-      // First run used to ask Simple or Normal; Simple is the starting point now.
-      const settings = useSettings.getState()
-      if (settings.view === null) settings.setView('simple')
       await useQueue.getState().releaseHeld()
     } catch {
       setError('Couldn’t save that. Check SquashMedia can write to its settings folder, then try again.')
@@ -52,7 +51,7 @@ export function TermsDialog() {
           // Needs an answer, so clicking outside or pressing Escape does nothing.
           onEscapeKeyDown={(e) => e.preventDefault()}
           onPointerDownOutside={(e) => e.preventDefault()}
-          className="fixed top-1/2 left-1/2 z-50 w-[540px] max-w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-raised p-7 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] outline-none"
+          className="fixed top-1/2 left-1/2 z-50 w-[540px] max-w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-line bg-raised p-7 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)] outline-none"
         >
           <Dialog.Title className="font-display text-[20px] font-semibold text-ink">{heading.title}</Dialog.Title>
           <Dialog.Description className="mt-1.5 text-[13px] leading-relaxed text-ink-2">{heading.lead}</Dialog.Description>
@@ -65,6 +64,21 @@ export function TermsDialog() {
               </li>
             ))}
           </ul>
+
+          {terms.reason === 'first-run' && (
+            <div className="mt-6 space-y-2">
+              <p className="text-[13px] font-semibold text-ink">Light or dark?</p>
+              <Segmented
+                value={theme}
+                onChange={setTheme}
+                options={[
+                  { value: 'system', label: 'Same as my computer' },
+                  { value: 'light', label: 'Light' },
+                  { value: 'dark', label: 'Dark' },
+                ]}
+              />
+            </div>
+          )}
 
           <button
             type="button"

@@ -204,7 +204,7 @@ export function ComparePane({
 
       {loading && (
         <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden">
-          <div className="h-full w-1/3 bg-ember [animation:sweep_1.1s_ease-in-out_infinite]" />
+          <div className="h-full w-1/3 bg-ember motion-safe:[animation:sweep_1.1s_ease-in-out_infinite]" />
         </div>
       )}
 

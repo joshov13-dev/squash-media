@@ -1,27 +1,97 @@
 @import 'tailwindcss';
 
 /*
- * One world: warm iron. Surfaces step up in value rather than being boxed in
- * with borders; the accent is a heated-metal tint, used tonally.
+ * The shelf. Files sit on a cool neutral shelf as white tags; the shell bar is
+ * grocer green; finished files wear a shelf-edge price label with a yellow
+ * "reduced" sticker. Yellow means savings and nothing else. Red means a file
+ * failed and nothing else.
+ *
+ * Component classes use the semantic names below. Each theme fills them in.
  */
 @theme {
-  --color-ground: #121110;
-  --color-panel: #181715;
-  --color-raised: #201e1b;
-  --color-hover: #292724;
-  --color-press: #33302c;
-  --color-line: #2c2a26;
-  --color-ink: #ece7df;
-  --color-ink-2: #aca69c;
-  --color-ink-3: #77716a;
-  --color-ember: #dfae82;
-  --color-ember-2: #b98a62;
-  --color-ember-3: #5a4636;
-  --color-sage: #aac291;
-  --color-brick: #de8f7c;
+  --color-ground: var(--sm-ground);
+  --color-panel: var(--sm-panel);
+  --color-raised: var(--sm-raised);
+  --color-hover: var(--sm-hover);
+  --color-press: var(--sm-press);
+  --color-line: var(--sm-line);
+  --color-ink: var(--sm-ink);
+  --color-ink-2: var(--sm-ink-2);
+  --color-ink-3: var(--sm-ink-3);
+  /* Accent: grocer green, for selection, focus and the active choice. */
+  --color-ember: var(--sm-accent);
+  --color-ember-2: var(--sm-accent-2);
+  --color-ember-3: var(--sm-accent-soft);
+  /* Savings: the reduced sticker. */
+  --color-sage: var(--sm-saving-ink);
+  --color-sticker: var(--sm-sticker);
+  --color-on-sticker: #141414;
+  --color-brick: var(--sm-danger);
+  --color-shell: var(--sm-shell);
+  --color-on-shell: var(--sm-on-shell);
+  --color-on-shell-2: var(--sm-on-shell-2);
+  --color-primary: var(--sm-primary);
+  --color-on-primary: var(--sm-on-primary);
+  --color-primary-hover: var(--sm-primary-hover);
 
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  /* Shelf-tag numerals: sizes and savings only, never labels. */
+  --font-tag: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'DIN Alternate', 'Arial Narrow', sans-serif;
+}
+
+/* Light: a bright shop floor. */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --sm-ground: #e6e9ec;
+  --sm-panel: #f3f5f7;
+  --sm-raised: #ffffff;
+  --sm-hover: #e2e6ea;
+  --sm-press: #d6dbe0;
+  --sm-line: #d1d6db;
+  --sm-ink: #14181a;
+  --sm-ink-2: #444b50;
+  --sm-ink-3: #62696e;
+  --sm-accent: #14704e;
+  --sm-accent-2: #1b8a61;
+  --sm-accent-soft: #d4ebdf;
+  --sm-saving-ink: #14704e;
+  --sm-sticker: #ffd23a;
+  --sm-danger: #b42318;
+  --sm-shell: #145c43;
+  --sm-on-shell: #ffffff;
+  --sm-on-shell-2: #c9e6d8;
+  --sm-primary: #14181a;
+  --sm-on-primary: #ffffff;
+  --sm-primary-hover: #2c3337;
+}
+
+/* Dark: the same shop after hours, tags still lit. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sm-ground: #0f1312;
+  --sm-panel: #161b19;
+  --sm-raised: #1e2422;
+  --sm-hover: #262e2b;
+  --sm-press: #303a36;
+  --sm-line: #2a332f;
+  --sm-ink: #eef2ee;
+  --sm-ink-2: #b3bcb6;
+  --sm-ink-3: #8d968f;
+  --sm-accent: #4fc792;
+  --sm-accent-2: #39ab7b;
+  --sm-accent-soft: #1b3a2e;
+  --sm-saving-ink: #6fd8a6;
+  --sm-sticker: #ffd23a;
+  --sm-danger: #ff8d82;
+  /* The same green as light: the window's own title-bar buttons sit on it. */
+  --sm-shell: #145c43;
+  --sm-on-shell: #ffffff;
+  --sm-on-shell-2: #a9cfbe;
+  --sm-primary: #f2f5f1;
+  --sm-on-primary: #111514;
+  --sm-primary-hover: #ffffff;
 }
 
 @layer base {
@@ -44,8 +114,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ember-2);
-    outline-offset: 1px;
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
     border-radius: 4px;
   }
 
@@ -56,13 +126,30 @@
     color: inherit;
   }
 
+  input,
+  textarea {
+    caret-color: var(--color-ember);
+  }
+
   ::selection {
     background: var(--color-ember-3);
+    color: var(--color-ink);
+  }
+
+  a {
+    text-underline-offset: 2px;
   }
 }
 
 @utility num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Shelf-tag numerals. */
+@utility tag-num {
+  font-family: var(--font-tag);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.005em;
 }
 
 @utility drag {
@@ -85,7 +172,7 @@
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #45413b;
+  background-color: var(--color-ink-3);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -98,6 +185,29 @@
   }
   to {
     transform: translateX(250%);
+  }
+}
+
+/* The reduced sticker lands on a finished tag: one short press, nothing else moves. */
+@keyframes sticker-in {
+  from {
+    transform: scale(1.35) rotate(-8deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 

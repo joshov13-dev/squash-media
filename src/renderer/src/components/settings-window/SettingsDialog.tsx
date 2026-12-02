@@ -44,7 +44,6 @@ export function SettingsDialog() {
         footer={
           <>
             <Button
-              variant="danger"
               size="sm"
               onClick={() => {
                 if (!confirmReset) return setConfirmReset(true)

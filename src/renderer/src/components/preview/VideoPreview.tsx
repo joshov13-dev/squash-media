@@ -2,7 +2,7 @@ import { Clapperboard, LoaderCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBytes, formatDuration, formatEta, savingsPercent } from '@shared/format'
 import type { MediaJob, VideoInfo, VideoJobConfig, VideoPreviewResult } from '@shared/types'
-import { api } from '@renderer/lib/api'
+import { api, ipcMessage } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/cn'
 import { describeVideoPlan, videoCodecName } from '@renderer/lib/describe'
 import { effectiveVideoConfig } from '@renderer/lib/effective'
@@ -72,7 +72,7 @@ export function VideoPreview({ job }: { job: MediaJob & { info: VideoInfo } }) {
       cache.set(job.id, entry)
       setPreview(entry)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(ipcMessage(e))
     } finally {
       setBusy(false)
     }
@@ -89,7 +89,7 @@ export function VideoPreview({ job }: { job: MediaJob & { info: VideoInfo } }) {
   const audio = info.audioCodec ? `${info.audioCodec.toUpperCase()} ${info.audioChannels ?? ''}ch` : 'No audio'
 
   const callToAction = !preview && (
-    <div className="flex flex-col items-center gap-3 rounded-xl bg-ground/90 px-6 py-5 text-center shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]">
+    <div className="flex flex-col items-center gap-3 rounded-lg bg-ground/90 px-6 py-5 text-center shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]">
       {busy ? (
         <>
           <LoaderCircle size={22} className="animate-spin text-ember" />
@@ -172,8 +172,15 @@ export function VideoPreview({ job }: { job: MediaJob & { info: VideoInfo } }) {
           {formatBytes(job.sizeBytes)}
           {info.bitrateKbps ? <span className="text-ink-3"> · {(info.bitrateKbps / 1000).toFixed(1)} Mbps</span> : null}
         </Fact>
-        <Fact label="Estimated size" className={cn(r && pct > 0 && 'text-sage')}>
-          {r ? `≈ ${formatBytes(r.estimatedBytes)}${pct > 0 ? ` (−${pct}%)` : ''}` : 'Run a sample'}
+        <Fact label="Estimated size">
+          {r ? (
+            <>
+              ≈ {formatBytes(r.estimatedBytes)}
+              {pct > 0 && <span className="tag-num ml-1.5 rounded-sm bg-sticker px-1.5 py-0.5 text-[13px] font-bold text-on-sticker">−{pct}%</span>}
+            </>
+          ) : (
+            'Run a sample'
+          )}
         </Fact>
         <Fact label="Encode speed">{r ? `${Math.round(r.encodeFps)} fps · ${(r.encodeFps / info.fps).toFixed(1)}× real time` : '...'}</Fact>
         <Fact label="Estimated time">{r ? formatEta(r.estimatedEncodeSeconds) : '...'}</Fact>

@@ -39,9 +39,9 @@ export function describeSource(job: MediaJob): string {
 
 export function describeImagePlan(info: ImageInfo, c: ImageJobConfig): string {
   const format = formatName(resolveImageFormat(c.format, info.format))
-  if (c.mode === 'lossless') return `${format} lossless`
+  if (c.mode === 'lossless') return `${format}, lossless`
   if (c.mode === 'targetSize') return `${format} under ${formatBytes(c.targetMaxSizeBytes, 0)}`
-  return `${format} q${c.quality}`
+  return format === 'PNG' ? `PNG, fewer colours (${c.quality})` : `${format}, quality ${c.quality}`
 }
 
 export function describeVideoPlan(info: VideoInfo, c: VideoJobConfig, hw: HardwareProfile | null): string {

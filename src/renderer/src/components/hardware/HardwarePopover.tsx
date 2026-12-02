@@ -28,7 +28,7 @@ export function HardwarePopover({ children }: { children: ReactNode }) {
           side="top"
           align="start"
           sideOffset={8}
-          className="z-50 w-[360px] rounded-xl bg-raised p-4 text-[12px] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)]"
+          className="z-50 w-[360px] rounded-lg border border-line bg-raised p-4 text-[12px] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)]"
         >
           {!hw ? (
             <p className="text-ink-3">Detecting hardware...</p>
