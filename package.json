@@ -5,8 +5,8 @@
   "private": true,
   "description": "Compress photos and videos on Windows, macOS and Linux. Caesium-style image squeezing and HandBrake-style video encoding in one queue.",
   "author": {
-    "name": "SquashMedia",
-    "email": "squashmedia@users.noreply.github.com"
+    "name": "Josh",
+    "email": "248544753+joshov13-dev@users.noreply.github.com"
   },
   "homepage": "https://github.com/joshov13-dev/squash-media",
   "license": "MIT",
@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
-    "build": "electron-vite build",
+    "build": "electron-vite build && node scripts/third-party-licenses.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "fetch:ffmpeg": "node scripts/fetch-ffmpeg.mjs",

@@ -5,6 +5,7 @@ import { formatBytes, formatDuration } from '@shared/format'
 import { NAME_TOKENS } from '@shared/naming'
 import { FFMPEG_MISSING } from '@shared/messages'
 import { GOALS } from '@shared/presets'
+import { TERMS_NOTICE } from '@shared/terms'
 import type { MediaFile } from '@shared/types'
 import type { Engine } from '../automation/engine'
 import { goalShortName, OptionError, resolveOptions, type CompressOptions } from '../automation/options'
@@ -176,6 +177,7 @@ export const TOOLS: Tool[] = [
           'Photos take well under a second each. Videos take roughly their own length on a fast CPU (often longer), and several times faster with a GPU encoder.',
           'Originals are never changed unless output.mode is "replace", and even then they go to the Recycle Bin/Trash and undo_compression can put them back.',
         ],
+        terms: TERMS_NOTICE,
       }
       const gpu = data.hardware.gpu_video_encoders.length ? `GPU encoding: ${data.hardware.gpu_video_encoders.join(', ')}` : 'No GPU encoder, videos use the CPU'
       return text(`SquashMedia ${data.version} on ${hw.cpuModel}. ${gpu}.`, data)

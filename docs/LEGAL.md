@@ -1,46 +1,51 @@
 # Legal
 
-The licence, disclaimer, privacy details and third-party notices for SquashMedia. [Back to the README](../README.md).
+The licence, terms, privacy details and third-party notices for SquashMedia. [Back to the README](../README.md).
 
 ### Licence
 
-SquashMedia itself is [MIT licensed](../LICENSE): free to use, copy, modify and redistribute, with no warranty. See the next section for what that means in practice.
+SquashMedia's own code is [MIT licensed](../LICENSE): free to use, copy, modify and redistribute, with no warranty.
 
-### Disclaimer
+### Disclaimer and terms of use
 
-SquashMedia is provided "as is" and "as available", without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, and non-infringement. This is a free, community-maintained tool, not a commercial product with a support contract, service level agreement, or guarantee of ongoing maintenance behind it — there is no obligation to keep developing it, fix any particular bug, or respond to any particular issue within any particular time.
+The full terms are in [`DISCLAIMER.md`](../DISCLAIMER.md). SquashMedia asks you to accept them the first time you open it, again every six months, and whenever they change. In short:
 
-To the fullest extent permitted by law, the author and contributors accept no liability for any claim, damages, or other liability, whether in an action of contract, tort (including negligence) or otherwise, arising from, out of, or in connection with SquashMedia or its use — including, but not limited to, corrupted, lost, or unexpectedly overwritten photos and videos, or any direct, indirect, incidental, special, consequential or exemplary damages, even if advised of the possibility of such damages. By downloading or using SquashMedia, you agree to indemnify and hold harmless the author and contributors from any claim, loss or expense (including reasonable legal costs) arising from your use or misuse of it. Nothing in this disclaimer excludes or limits liability that cannot lawfully be excluded or limited, such as liability for death or personal injury caused by negligence, or for fraud.
+- It is free software provided as is, with no warranty, and the author isn't liable for lost or damaged files, to the extent the law allows.
+- Keep backups of anything you can't replace, and check the results before deleting or replacing originals.
+- You are responsible for having the rights to the photos and videos you process.
+- Replace mode, watch folders and connected AI apps act on your files because you set them up to.
+- The terms are governed by the law of England and Wales.
 
-SquashMedia goes out of its way to avoid overwriting your originals by default (see [History and undo](USER-GUIDE.md#history-and-undo)) and never touches a file without your say-so, but you use it entirely at your own risk. **Always keep your own backups of anything irreplaceable before compressing it.**
-
-This disclaimer, and use of SquashMedia generally, is governed by the law of England and Wales, and the courts of England and Wales have exclusive jurisdiction over any dispute arising from it — without prejudice to any statutory right you may have to bring proceedings in your own country of residence. If any part of this disclaimer is found unenforceable, the rest continues to apply. "SquashMedia" and any associated names or logos in this repository are not registered trademarks and are used here only to identify the project; this is not affiliated with, and makes no claim of affiliation with, any similarly named product.
-
-This section is a plain-language summary written by the project's maintainer with AI assistance, not a substitute for professional legal advice — if you need a guarantee about how enforceable it is, or you're distributing SquashMedia commercially, get your own solicitor to check it.
+The command line and AI-app (MCP) server don't show a prompt, but using them is covered by the same terms.
 
 ### Privacy & data
 
-SquashMedia does not have a server, an account system, or an internet connection it needs to work. Every photo and video is read, compressed and written back to disk entirely on your own computer: nothing is uploaded, copied, or sent anywhere else, and the people who make SquashMedia never see your files or know they exist. The only network requests the app makes are the optional, one-off checks described below — never anything involving your media:
+SquashMedia has no account, no server and no analytics. Every photo and video is read, compressed and written on your own computer and never uploaded.
 
-- **Update checks** (can be turned off in Settings > Updates): a request to GitHub to see whether a newer version exists.
-- **Watch folders and AI-app integrations**: still entirely local. The MCP server (see [Let an AI app do it for you](AI-AND-COMMAND-LINE.md#let-an-ai-app-do-it-for-you)) only talks to AI apps running on your own machine over your local machine's own connection, never over the internet.
-
-SquashMedia removes each photo's EXIF metadata (camera model, GPS location) and a video's GPS location by default, since that is often personal information you did not mean to share when sending a compressed file to someone else; the [settings](USER-GUIDE.md#what-the-settings-mean) let you keep it if you'd rather. Logs written to your machine for troubleshooting (see Settings > Logs) stay on your machine and are never transmitted anywhere; you choose if and when to share them, for example when reporting a problem.
+- **Update checks** (can be turned off in Settings > Updates) ask GitHub whether a newer version exists. GitHub sees your IP address and SquashMedia's version number.
+- **Watch folders and AI apps** stay on your computer. The MCP server only talks to AI apps running on the same machine.
+- **Metadata:** photos lose their EXIF data (camera, GPS location) and videos lose their GPS location by default, because that is often personal. The [settings](USER-GUIDE.md#what-the-settings-mean) let you keep it.
+- **Logs** stay on your computer. You choose if and when to share them.
 
 ### Third-party notices
 
-SquashMedia is written in TypeScript on [Electron](https://www.electronjs.org) (MIT), which itself bundles Chromium and Node.js under their own licences — the full text for those is included alongside the app in every installed copy (`LICENSE` and `LICENSES.chromium.html` in the app's resources). It uses, among others:
+Every copy of SquashMedia includes the licence of everything it ships, and Settings > About shows them:
 
-- [sharp](https://github.com/lovell/sharp) (Apache-2.0) for photo compression, which loads prebuilt [libvips](https://github.com/libvips/libvips) binaries (LGPL-3.0-or-later) at runtime rather than linking them into SquashMedia itself.
-- [FFmpeg](https://ffmpeg.org) (GPL-3.0) for video compression and HEIC decoding, run as a separate program rather than linked into SquashMedia's own code. It ships as separate executables, with FFmpeg's own licence text included in the `bin` folder inside the app's resources: the GPL builds from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) on Windows and Linux, and [Martin Riedl's static builds](https://ffmpeg.martin-riedl.de) on macOS. FFmpeg's source code is available from those projects and from [ffmpeg.org](https://ffmpeg.org).
-- [React](https://react.dev), [Zustand](https://github.com/pmndrs/zustand), [Radix UI](https://www.radix-ui.com), [Tailwind CSS](https://tailwindcss.com) and [Lucide](https://lucide.dev) (MIT/ISC) for the interface.
-- [electron-updater](https://www.electron.build) and [systeminformation](https://systeminformation.io) (MIT) for updates and hardware detection.
+- `THIRD_PARTY_LICENSES.txt`: generated at build time with the full licence text of every npm package in the app, including the libraries inside sharp's libvips build.
+- `FFMPEG-LICENSE.txt` and `FFMPEG-SOURCE.txt` in the `bin` folder: FFmpeg's GPL-3.0 licence, the exact version shipped, where its source code is, and a written offer to provide it.
+- `LICENSES.chromium.html`: Electron's own notices for Chromium and Node.js.
 
-The full list of packages and their licences is in `package.json` and each package's own files under `node_modules`; running `npx license-checker --summary` from a checkout lists them all in one place. The complete text of the GPL-3.0, LGPL-3.0 and Apache-2.0 licences that apply to the components above is reproduced in [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md).
+The main components:
+
+- [FFmpeg](https://ffmpeg.org) (GPL-3.0) reads and writes videos and HEIC photos. SquashMedia runs it as a separate program and does not link to it. Windows and Linux use a pinned build from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), and macOS a pinned build by [Martin Riedl](https://ffmpeg.martin-riedl.de). `scripts/fetch-ffmpeg.mjs` checks each download against its SHA-256.
+- [sharp](https://github.com/lovell/sharp) (Apache-2.0) compresses photos, using a prebuilt [libvips](https://github.com/libvips/libvips) (LGPL-3.0-or-later) loaded at runtime.
+- [Electron](https://www.electronjs.org), [React](https://react.dev), [Radix UI](https://www.radix-ui.com), [Zustand](https://github.com/pmndrs/zustand), [Tailwind CSS](https://tailwindcss.com), [Lucide](https://lucide.dev), [electron-updater](https://www.electron.build) and [systeminformation](https://systeminformation.io) (MIT or ISC).
+
+[`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) explains how the licence file is built and checked.
 
 ### Security
 
-Found a security issue rather than a regular bug? Please see [`SECURITY.md`](../SECURITY.md) rather than opening a public issue.
+Found a security issue rather than a regular bug? See [`SECURITY.md`](../SECURITY.md) instead of opening a public issue.
 
 ### Contributions
 

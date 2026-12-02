@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { TermsState } from '@shared/terms'
 import type { AppInfo, HardwareProfile, QueueStats, SystemLoad, UpdateState, WhenDone } from '@shared/types'
 
 interface SystemState {
@@ -11,6 +12,9 @@ interface SystemState {
   /** What to do when the queue finishes. Resets each session on purpose. */
   whenDone: WhenDone
   update: UpdateState | null
+  /** Null until the main process has answered; treated as not accepted until then. */
+  terms: TermsState | null
+  setTerms: (t: TermsState) => void
   setUpdate: (u: UpdateState) => void
   setApp: (a: AppInfo) => void
   setHardware: (h: HardwareProfile) => void
@@ -28,6 +32,8 @@ export const useSystem = create<SystemState>()((set, get) => ({
   finished: null,
   whenDone: 'nothing',
   update: null,
+  terms: null,
+  setTerms: (terms) => set({ terms }),
   setUpdate: (update) => set({ update }),
   setApp: (app) => set({ app }),
   setHardware: (hardware) => set({ hardware }),

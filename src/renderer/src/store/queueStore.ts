@@ -20,6 +20,8 @@ interface QueueState {
   thumbnails: Record<string, string>
   adding: number
   notice: string | null
+  /** Jobs waiting for the terms to be accepted (watch folders, or Compress pressed too early). */
+  held: string[]
 
   addPaths: (paths: string[]) => Promise<void>
   /** New files from a watched folder: add them with that folder's goal and start them. */
@@ -33,6 +35,8 @@ interface QueueState {
   retry: (id: string) => void
   /** Start every waiting job, or just these. */
   start: (ids?: string[]) => Promise<void>
+  /** Start whatever was held back for the terms, once they are accepted. */
+  releaseHeld: () => Promise<void>
   cancel: (id: string) => void
   stopAll: () => void
   applyUpdate: (u: JobUpdate) => void
@@ -86,6 +90,7 @@ export const useQueue = create<QueueState>()((set, get) => ({
   thumbnails: {},
   adding: 0,
   notice: null,
+  held: [],
 
   addPaths: async (paths) => {
     if (!paths.length) return
@@ -164,6 +169,14 @@ export const useQueue = create<QueueState>()((set, get) => ({
     const runnable = get().jobs.filter((j) => RUNNABLE.includes(j.status) && (!only || only.includes(j.id)))
     if (!runnable.length) return
 
+    // Nothing is compressed until the terms are accepted. Hold the files and
+    // start them as soon as they are (see releaseHeld).
+    const terms = useSystem.getState().terms
+    if (!terms || terms.needed) {
+      set((s) => ({ held: [...new Set([...s.held, ...runnable.map((j) => j.id)])] }))
+      return
+    }
+
     const requests: JobRequest[] = []
     const blocked = new Set<string>()
     for (const job of runnable) {
@@ -193,6 +206,15 @@ export const useQueue = create<QueueState>()((set, get) => ({
       }),
     }))
     if (requests.length) await api.enqueue(requests)
+  },
+
+  releaseHeld: async () => {
+    const held = get().held
+    if (!held.length || useSystem.getState().terms?.needed !== false) return
+    set({ held: [] })
+    const present = new Set(get().jobs.map((j) => j.id))
+    const ids = held.filter((id) => present.has(id))
+    if (ids.length) await get().start(ids)
   },
 
   cancel: (id) => void api.cancelJob(id),

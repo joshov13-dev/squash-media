@@ -10,6 +10,7 @@ import { CalibrationStore } from './services/etaCalculator'
 import { userDataDir, userDataFile } from './appPaths'
 import { flushLogs, logger, setVerboseLogging } from './logger'
 import { getPreferences, onPreferencesChanged, usePreferencesFile } from './preferences'
+import { TermsStore } from './terms'
 import { HistoryStore } from './services/history'
 import { JobQueue } from './services/jobQueue'
 import { SystemMonitor } from './systemMonitor'
@@ -233,7 +234,7 @@ if (!app.requestSingleInstanceLock()) {
       trash: (p) => shell.trashItem(p),
       history,
     })
-    registerIpcHandlers({ queue, history, watcher, updater })
+    registerIpcHandlers({ queue, history, watcher, updater, terms: new TermsStore(userDataFile('terms.json')) })
     ipcMain.handle(IPC.takeOpenPaths, () => {
       rendererReady = true
       return pendingPaths.splice(0)

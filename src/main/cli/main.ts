@@ -3,6 +3,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { formatBytes, formatDuration } from '@shared/format'
 import { GOALS } from '@shared/presets'
+import { TERMS_NOTICE } from '@shared/terms'
 import type { JobUpdate } from '@shared/types'
 import { Engine, type BatchStatus } from '../automation/engine'
 import {
@@ -67,6 +68,8 @@ Examples:
   squashmedia compress clip.mov --goal discord
   squashmedia compress ~/Videos --resolution 1080p --out ~/Videos/small
   squashmedia compress *.png --format webp --quality 80
+
+${TERMS_NOTICE}
 `
 
 class UsageError extends Error {}

@@ -1,12 +1,10 @@
-import { Download, ExternalLink, RefreshCw, RotateCw } from 'lucide-react'
+import { Download, RefreshCw, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '@renderer/lib/api'
 import { useSettings } from '@renderer/store/settingsStore'
 import { useSystem } from '@renderer/store/systemStore'
 import { Button, ProgressBar, Toggle } from '../ui/controls'
 import { Group } from './Group'
-
-const REPO = 'https://github.com/joshov13-dev/squash-media'
 
 function Status() {
   const u = useSystem((s) => s.update)
@@ -46,7 +44,6 @@ export function UpdatesPane() {
   const setPrefs = useSettings((s) => s.setPreferences)
   const u = useSystem((s) => s.update)
   const app = useSystem((s) => s.app)
-  const ffmpeg = useSystem((s) => s.hardware?.ffmpegVersion)
   const busy = useSystem((s) => s.stats?.active ?? false)
   const [checking, setChecking] = useState(false)
 
@@ -102,24 +99,6 @@ export function UpdatesPane() {
         />
       </Group>
 
-      <Group title="About">
-        <p className="num text-[12px] text-ink-3">
-          SquashMedia {app?.version} · {app?.platform}
-          {ffmpeg ? ` · FFmpeg ${ffmpeg}` : ''}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="raised" onClick={() => window.open(REPO)}>
-            <ExternalLink size={13} /> Website and source
-          </Button>
-          <Button size="sm" variant="raised" onClick={() => window.open(`${REPO}/issues/new`)}>
-            <ExternalLink size={13} /> Report a problem
-          </Button>
-        </div>
-        <p className="text-[12px] leading-snug text-ink-3">
-          Everything happens on this computer. Your photos and videos are never uploaded or sent anywhere — SquashMedia has no server and nothing to send
-          them to.
-        </p>
-      </Group>
     </div>
   )
 }
