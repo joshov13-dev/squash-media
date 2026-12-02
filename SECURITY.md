@@ -1,6 +1,6 @@
 # Security policy
 
-SquashMedia is a free, community-maintained project (see the [Legal section of the README](README.md#legal) for the full disclaimer). There's no dedicated security team and no guaranteed response time, but genuine security reports are taken seriously and fixed as quickly as possible.
+SquashMedia is a free, community-maintained project (see the [Legal section of the README](docs/LEGAL.md) for the full disclaimer). There's no dedicated security team and no guaranteed response time, but genuine security reports are taken seriously and fixed as quickly as possible.
 
 ## Reporting a vulnerability
 
@@ -14,7 +14,7 @@ If that isn't available, open an issue asking to be contacted privately, without
 
 ## What's in scope
 
-SquashMedia runs entirely on your own computer with no server component (see [Privacy & data](README.md#privacy--data)), so most of what would be a "vulnerability" in a web app doesn't apply here. Reports that are genuinely useful include:
+SquashMedia runs entirely on your own computer with no server component (see [Privacy & data](docs/LEGAL.md#privacy--data)), so most of what would be a "vulnerability" in a web app doesn't apply here. Reports that are genuinely useful include:
 
 - A crafted photo, video, or folder name that can run code, corrupt files outside the intended output, or crash the app in a way that loses data.
 - A way the auto-updater could install something other than a genuine SquashMedia release.
