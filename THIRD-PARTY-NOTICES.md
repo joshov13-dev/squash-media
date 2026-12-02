@@ -1,6 +1,6 @@
 # Third-party notices
 
-SquashMedia is MIT licensed (see [`LICENSE`](LICENSE)). It uses the third-party software listed below, some of it under different licences. This file exists so that, alongside the summary in the [README's Legal section](README.md#legal), the full text of every licence involved is available in the repository itself, not just linked to.
+SquashMedia is MIT licensed (see [`LICENSE`](LICENSE)). It uses the third-party software listed below, some of it under different licences. This file exists so that, alongside the summary in the [README's Legal section](docs/LEGAL.md), the full text of every licence involved is available in the repository itself, not just linked to.
 
 ## Bundled as separate programs, not linked into SquashMedia's code
 

@@ -1,0 +1,96 @@
+# Developing SquashMedia
+
+Building, testing and releasing SquashMedia, and how the code is laid out. [Back to the README](../README.md).
+
+SquashMedia is an Electron app written in TypeScript, with a React 19, Tailwind CSS and Zustand interface. Photos go through [sharp](https://sharp.pixelplumbing.com) (libvips) and videos, plus HEIC decoding, through a bundled FFmpeg. The same engine runs without a window as the `squashmedia` command and as an MCP server for AI apps.
+
+### Build it
+
+You need Node.js 22 or newer. Build each platform on that platform, because `npm install` fetches the image library for the machine it runs on.
+
+```bash
+npm install
+
+# Windows
+npm run fetch:ffmpeg                # FFmpeg into binaries/win
+npm run dist:win                    # Setup and portable .exe in release/<version>
+
+# macOS
+npm run fetch:ffmpeg -- mac-arm64
+npm run fetch:ffmpeg -- mac-x64
+npm run dist:mac                    # a .dmg for Apple silicon and one for Intel
+
+# Linux
+npm run fetch:ffmpeg -- linux
+npm run dist:linux                  # AppImage and .deb
+```
+
+GitHub Actions builds all three on every push. The files are under that run's **Artifacts**.
+
+### Run it while you work on it
+
+```bash
+npm run fetch:ffmpeg -- linux   # or the command for your platform
+npm run dev                     # opens the app and reloads when you save
+npm test                        # engine, queue, CLI, MCP and ETA tests, including real encodes
+npm run typecheck
+```
+
+The video and HEIC tests need FFmpeg and are skipped without it (the summary counts them as skipped). Set `SQUASHMEDIA_REQUIRE_FFMPEG=1` to make a missing FFmpeg fail the run instead, as CI does. A few tests only run on some systems: the Linux Trash tests on Linux, and the broken-FFmpeg test everywhere but Windows.
+
+If you run the app from source without FFmpeg, it says a part of the app is missing, because installed copies always have it. Fetch it with `npm run fetch:ffmpeg` as above.
+
+Without fetched binaries the app uses `ffmpeg` and `ffprobe` from your `PATH`. `SQUASHMEDIA_FFMPEG_DIR` points it at another folder, and `SQUASHMEDIA_USER_DATA` gives it a separate settings folder.
+
+After `npm run build`, the command line and MCP server run from `out/main/cli.js`:
+
+```bash
+ELECTRON_RUN_AS_NODE=1 npx electron out/main/cli.js help
+ELECTRON_RUN_AS_NODE=1 npx electron out/main/cli.js mcp     # MCP over stdio
+```
+
+### Making a release
+
+1. Change `version` in `package.json` (and `package-lock.json`, with `npm version <x.y.z> --no-git-tag-version`) and merge it into `main`.
+2. Create a release on GitHub with a new tag such as `v0.5.0` on `main`, or push the tag yourself.
+3. The workflow builds every platform and attaches the installers to the release, with `latest.yml` and `latest-linux.yml`. Installed copies look at those files to update themselves, so leave them in place.
+
+### How the code is laid out
+
+```text
+src/
+├── main/                      Electron main process
+│   ├── index.ts               window, taskbar progress, notifications, quit guard
+│   ├── hardware.ts            CPU, GPU and RAM detection, encoder test runs
+│   ├── systemMonitor.ts       live CPU, GPU and encoder load
+│   ├── power.ts               sleep or shut down when the queue is done
+│   ├── preferences.ts         the Settings window's options, shared through preferences.json
+│   ├── appPaths.ts            the settings folder, worked out without Electron
+│   ├── trash.ts               Recycle Bin / Trash, and finding files there again
+│   ├── watcher.ts             watch folders
+│   ├── updater.ts             update checks and installs
+│   ├── logger.ts              the log file: rotation, retention, size cap
+│   ├── services/
+│   │   ├── imageProcessor.ts  sharp pipelines, target-size search, previews
+│   │   ├── heic.ts            HEIC decoding through FFmpeg, keeping EXIF
+│   │   ├── jpegStrip.ts       lossless JPEG metadata removal
+│   │   ├── bmp.ts             BMP decoder (sharp's libvips has none)
+│   │   ├── videoProcessor.ts  ffprobe, FFmpeg arguments, two-pass, trims, previews
+│   │   ├── etaCalculator.ts   hardware speed model, live ETA, per-PC calibration
+│   │   ├── jobQueue.ts        photo and video lanes, safe saving, run totals
+│   │   ├── history.ts         the record of every file written, and undo
+│   │   ├── friendlyErrors.ts  plain-English error messages
+│   │   ├── mediaResolver.ts   expands dropped folders and reads media info
+│   │   └── outputPaths.ts     output naming rules
+│   ├── automation/            the engine without a window, and option parsing
+│   ├── cli/                   the squashmedia command
+│   ├── mcp/                   the MCP server and its tools
+│   ├── integrations/          connecting AI apps, installing the command
+│   └── ipc/handlers.ts        messages between the window and the main process
+├── preload/index.ts           the window.api bridge
+├── renderer/src/              the interface
+└── shared/                    types, codec tables, presets, name patterns, formatting
+build/installer.nsh            adds the right-click menu and Send to entry on Windows
+```
+
+The build uses [electron-vite](https://electron-vite.org), so its config is `electron.vite.config.ts`. Packaging settings are in `electron-builder.json5`.
