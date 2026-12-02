@@ -8,6 +8,7 @@ import type {
   ImagePreviewRequest,
   ImagePreviewResult,
   JobRequest,
+  LegalFileId,
   MediaFile,
   VideoPreviewRequest,
   VideoPreviewResult,
@@ -15,6 +16,8 @@ import type {
 } from '@shared/types'
 import { getHardwareProfile } from '../hardware'
 import { connectApp, installCommand, integrationsInfo } from '../integrations'
+import { availableLegalFiles, legalFilePath } from '../legal'
+import { TermsNotAcceptedError, type TermsStore } from '../terms'
 import { listLogFiles, logFilePath, readRecentLog } from '../logger'
 import { runPowerAction } from '../power'
 import { setPreferences } from '../preferences'
@@ -75,12 +78,13 @@ export interface IpcServices {
   history: HistoryStore
   watcher: FolderWatcher
   updater: Updater
+  terms: TermsStore
 }
 
 /** Starting at sign-in is a Windows and macOS feature in Electron. */
 const loginItemsSupported = process.platform === 'win32' || process.platform === 'darwin'
 
-export function registerIpcHandlers({ queue, history, watcher, updater }: IpcServices): void {
+export function registerIpcHandlers({ queue, history, watcher, updater, terms }: IpcServices): void {
   // Quick and full previews queue separately so a slow full encode (say AVIF)
   // never holds up the instant feedback for the next slider move.
   const quickPreviews = new LatestOnly<ImagePreviewRequest, ImagePreviewResult>((req) => generateImagePreview(req))
@@ -173,8 +177,19 @@ export function registerIpcHandlers({ queue, history, watcher, updater }: IpcSer
   })
 
   ipcMain.handle(IPC.enqueue, (_e, jobs: JobRequest[]) => {
+    // The window holds files back until the terms are accepted; this is the backstop.
+    if (terms.state().needed) throw new TermsNotAcceptedError()
     for (const job of jobs) assertPath(job.filePath)
     return queue.enqueue(jobs)
+  })
+  ipcMain.handle(IPC.getTerms, () => terms.state())
+  ipcMain.handle(IPC.acceptTerms, () => terms.accept())
+  ipcMain.handle(IPC.legalFiles, () => availableLegalFiles())
+  ipcMain.handle(IPC.openLegalFile, async (_e, id: unknown) => {
+    const path = legalFilePath(id as LegalFileId)
+    if (!path) throw new Error('That file is not included in this copy of SquashMedia.')
+    const failed = await shell.openPath(path)
+    if (failed) shell.showItemInFolder(path)
   })
   ipcMain.handle(IPC.cancelJob, (_e, id: string) => queue.cancel(id))
   ipcMain.handle(IPC.cancelAll, () => queue.cancelAll())

@@ -9,6 +9,7 @@ import type {
   ImagePreviewRequest,
   ImagePreviewResult,
   JobRequest,
+  LegalFileId,
   JobUpdate,
   MediaFile,
   QueueStats,
@@ -21,6 +22,7 @@ import type {
   VideoPreviewResult,
   WhenDone,
 } from './types'
+import type { TermsState } from './terms'
 
 export const IPC = {
   appInfo: 'app:info',
@@ -60,6 +62,10 @@ export const IPC = {
   checkForUpdate: 'update:check',
   installUpdate: 'update:install',
   setLoginItem: 'app:set-login-item',
+  getTerms: 'terms:get',
+  acceptTerms: 'terms:accept',
+  legalFiles: 'legal:files',
+  openLegalFile: 'legal:open',
   // main -> renderer
   jobUpdate: 'queue:update',
   queueStats: 'queue:stats',
@@ -118,6 +124,12 @@ export interface SquashApi {
   getLogText(): Promise<string>
   getLogPath(): Promise<string>
   openLogsFolder(): Promise<void>
+  /** Whether the terms need accepting before compressing (first run, every six months, or when they change). */
+  getTerms(): Promise<TermsState>
+  acceptTerms(): Promise<TermsState>
+  /** The licence and terms files present in this copy. */
+  getLegalFiles(): Promise<LegalFileId[]>
+  openLegalFile(id: LegalFileId): Promise<void>
   /** Put the PC to sleep or shut it down once the queue is finished. */
   powerAction(action: Exclude<WhenDone, 'nothing'>): Promise<void>
   onJobUpdate(cb: (update: JobUpdate) => void): Unsubscribe

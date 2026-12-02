@@ -1,0 +1,68 @@
+name: Mirror FFmpeg builds
+
+# Copies the pinned FFmpeg downloads to a mirror you choose, so builds keep
+# working if the original hosts remove them. Run it by hand from the Actions
+# tab after changing the pins in scripts/fetch-ffmpeg.mjs.
+#
+# The mirror is a GitHub release in another repository (for example
+# joshov13-dev/squash-media-ffmpeg) that you create first. Add a secret named
+# MIRROR_TOKEN that can write to that repository. Then set the repository
+# variable FFMPEG_MIRROR to
+#   https://github.com/<owner>/<repo>/releases/download/<tag>
+# and CI downloads from there when the original is gone.
+#
+# Don't mirror into this repository's own releases: the app's updater reads
+# them, and a mirror release could be taken for a new version of SquashMedia.
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Mirror repository (owner/name)
+        required: true
+      tag:
+        description: Release tag in that repository
+        required: true
+        default: ffmpeg-mirror
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the pinned files (each one is checked against its SHA-256)
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs'
+            const s = readFileSync('scripts/fetch-ffmpeg.mjs', 'utf8')
+            const tag = s.match(/BTBN_TAG = '([^']+)'/)[1]
+            const ver = s.match(/BTBN_VERSION = '([^']+)'/)[1]
+            const btbn = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/' + tag
+            const lines = [
+              btbn + '/ffmpeg-' + ver + '-win64-gpl-shared-8.1.zip ffmpeg-' + ver + '-win64-gpl-shared-8.1.zip',
+              btbn + '/ffmpeg-' + ver + '-linux64-gpl-8.1.tar.xz ffmpeg-' + ver + '-linux64-gpl-8.1.tar.xz',
+            ]
+            for (const m of s.matchAll(/'(mac-(?:arm64|x64))': \{\s*arch: '([^']+)',\s*build: '([^']+)'/g)) {
+              for (const tool of ['ffmpeg', 'ffprobe']) lines.push('https://ffmpeg.martin-riedl.de/download/macos/' + m[2] + '/' + m[3] + '/' + tool + '.zip ' + m[1] + '-' + tool + '.zip')
+            }
+            console.log(lines.join('\n'))
+          " > files.txt
+          mkdir mirror
+          while read -r url name; do curl -L --fail --retry 3 -o "mirror/$name" "$url"; done < files.txt
+          ls -l mirror
+      - name: Check the hashes match the pins
+        run: |
+          for f in mirror/*; do
+            sum=$(sha256sum "$f" | cut -d' ' -f1)
+            grep -q "$sum" scripts/fetch-ffmpeg.mjs || { echo "Hash for $f is not pinned in scripts/fetch-ffmpeg.mjs"; exit 1; }
+          done
+      - name: Upload to the mirror release
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+        run: |
+          gh release view "${{ inputs.tag }}" -R "${{ inputs.repository }}" >/dev/null 2>&1 || \
+            gh release create "${{ inputs.tag }}" -R "${{ inputs.repository }}" --title "FFmpeg builds used by SquashMedia" --notes "Mirror of the pinned FFmpeg builds in joshov13-dev/squash-media's scripts/fetch-ffmpeg.mjs."
+          gh release upload "${{ inputs.tag }}" -R "${{ inputs.repository }}" mirror/* --clobber
