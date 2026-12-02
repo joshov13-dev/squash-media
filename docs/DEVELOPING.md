@@ -42,6 +42,23 @@ If you run the app from source without FFmpeg, it says a part of the app is miss
 
 Without fetched binaries the app uses `ffmpeg` and `ffprobe` from your `PATH`. `SQUASHMEDIA_FFMPEG_DIR` points it at another folder, and `SQUASHMEDIA_USER_DATA` gives it a separate settings folder.
 
+Two more are for automated checks:
+
+- `SQUASHMEDIA_HEADLESS=1` keeps the window off screen and muted, and stops update flows opening a browser, a file or an installer. Screenshots are taken over the DevTools protocol, so nothing ever takes focus.
+- `SQUASHMEDIA_UPDATE_URL=http://127.0.0.1:<port>` points update checks at a pretend release on this computer. Anything that isn't `127.0.0.1`, `localhost` or `[::1]` is ignored, and downloads go into the settings folder instead of Downloads.
+
+### Screenshots
+
+The README and user guide pictures come from the real app:
+
+```bash
+npm run dist:dir
+node scripts/screenshots/make-samples.mjs <samples folder>
+node scripts/screenshots/capture.mjs <path to SquashMedia.exe> <samples folder> <out folder> docs dark
+```
+
+`make-samples.mjs` draws synthetic landscapes and test-pattern videos (safe to publish) and a cut-off JPEG to show a failure. `docs` takes the guide set in light; `light` and `dark` take a review set of every state.
+
 After `npm run build`, the command line and MCP server run from `out/main/cli.js`:
 
 ```bash
@@ -52,8 +69,10 @@ ELECTRON_RUN_AS_NODE=1 npx electron out/main/cli.js mcp     # MCP over stdio
 ### Making a release
 
 1. Change `version` in `package.json` (and `package-lock.json`, with `npm version <x.y.z> --no-git-tag-version`) and merge it into `main`.
-2. Create a release on GitHub with a new tag such as `v0.5.0` on `main`, or push the tag yourself.
-3. The workflow builds every platform and attaches the installers to the release, with `latest.yml` and `latest-linux.yml`. Installed copies look at those files to update themselves, so leave them in place.
+2. Create a release on GitHub with a new tag such as `v0.6.0` on `main`, and paste `.github/release-notes/v0.6.0.md` (or the file for your version) into its notes. The app shows them under What's new. Keep it a normal published release, not a draft or pre-release: copies look at `releases/latest`.
+3. The workflow builds every platform and attaches the installers to the release, with `latest.yml` and `latest-linux.yml`, plus the exact FFmpeg source (GPL). Installed copies use the `.yml` files to update themselves, so leave them in place.
+4. When every platform has finished, the **Checksums** job attaches `SHA256SUMS.txt`. Copies that can't replace themselves (portable, Mac, .deb) only see a new version once that file is there, so if a platform job fails, re-run it and let Checksums finish.
+5. Before the first release that relies on it, rehearse a self-update on an installed Windows copy: it is the one path the tests can't run.
 
 ### How the code is laid out
 
@@ -63,12 +82,13 @@ src/
 │   ├── index.ts               window, taskbar progress, notifications, quit guard
 │   ├── hardware.ts            CPU, GPU and RAM detection, encoder test runs
 │   ├── systemMonitor.ts       live CPU, GPU and encoder load
-│   ├── power.ts               sleep or shut down when the queue is done
+│   ├── power.ts               sleep or shut down when a run is done
 │   ├── preferences.ts         the Settings window's options, shared through preferences.json
 │   ├── appPaths.ts            the settings folder, worked out without Electron
 │   ├── trash.ts               Recycle Bin / Trash, and finding files there again
 │   ├── watcher.ts             watch folders
-│   ├── updater.ts             update checks and installs
+│   ├── updater.ts             update checks, downloads and installs
+│   ├── updateCore.ts          release file names, SHA256SUMS.txt, checked downloads (no Electron)
 │   ├── logger.ts              the log file: rotation, retention, size cap
 │   ├── services/
 │   │   ├── imageProcessor.ts  sharp pipelines, target-size search, previews
@@ -91,6 +111,7 @@ src/
 ├── renderer/src/              the interface
 └── shared/                    types, codec tables, presets, name patterns, formatting
 build/installer.nsh            adds the right-click menu and Send to entry on Windows
+scripts/screenshots/           sample media and hidden, muted screenshots of the real app
 ```
 
 The build uses [electron-vite](https://electron-vite.org), so its config is `electron.vite.config.ts`. Packaging settings are in `electron-builder.json5`.

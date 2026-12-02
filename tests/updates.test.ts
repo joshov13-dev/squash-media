@@ -135,6 +135,17 @@ describe('checked download', () => {
     expect(existsSync(dest) || existsSync(`${dest}.part`)).toBe(false)
   })
 
+  it('rejects, without crashing, when the file cannot be written', async () => {
+    const dir = await tempDir()
+    // A file where the folder should be: the download cannot be saved.
+    await writeFile(join(dir, 'blocked'), 'x')
+    await expect(downloadVerified({ url: `${url}/file`, dest: join(dir, 'blocked', 'x.exe'), sha256: sha(body), fetch })).rejects.toThrow()
+    // A missing folder is created.
+    const dest = join(dir, 'new', 'x.exe')
+    await downloadVerified({ url: `${url}/file`, dest, sha256: sha(body), fetch })
+    expect(existsSync(dest)).toBe(true)
+  })
+
   it('stops when cancelled, and a missing file is an error', async () => {
     const dir = await tempDir()
     const cancel = new AbortController()
