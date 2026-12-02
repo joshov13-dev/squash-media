@@ -17,6 +17,7 @@ function Status() {
     case 'available':
       return (
         <p className="text-ink">
+          {u.error && <span className="block text-brick">{u.error}</span>}
           Version {u.version} is out.{' '}
           <span className="text-ink-2">
             {u.selfUpdate ? 'Downloading it now.' : 'Download goes to your Downloads folder and is checked before it is used.'}
