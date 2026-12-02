@@ -79,9 +79,7 @@ function FailedTag({ job }: { job: MediaJob }) {
           className="z-50 w-72 space-y-2 rounded-lg border border-line bg-raised p-3 text-[12px] leading-snug text-ink shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)]"
         >
           <p className="font-medium">{job.error ?? 'This file could not be compressed.'}</p>
-          {job.errorDetail && job.errorDetail !== job.error && (
-            <p className="max-h-28 overflow-y-auto break-words text-ink-3 select-text">{job.errorDetail}</p>
-          )}
+          {job.errorDetail && job.errorDetail !== job.error && <p className="max-h-28 overflow-y-auto break-words text-ink-3 select-text">{job.errorDetail}</p>}
           <button
             type="button"
             onClick={() => void copyReport([job.id])}

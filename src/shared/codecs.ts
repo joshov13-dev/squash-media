@@ -140,11 +140,7 @@ export const CONTAINER_AUDIO_COPY: Record<VideoContainer, Set<string> | 'any'> =
 }
 
 /** Pick the audio codec that will actually be used for a container and source. */
-export function resolveAudioMode(
-  container: VideoContainer,
-  requested: AudioMode,
-  sourceAudioCodec: string | null,
-): AudioMode {
+export function resolveAudioMode(container: VideoContainer, requested: AudioMode, sourceAudioCodec: string | null): AudioMode {
   if (requested === 'none' || !sourceAudioCodec) return 'none'
   if (container === 'webm' && requested === 'aac') return 'opus'
   if (requested === 'copy') {
@@ -170,10 +166,7 @@ export const IMAGE_FORMAT_LABELS: Record<ImageOutputFormat, string> = {
 export type ResolvedImageFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff'
 
 /** Map the requested output format onto a format sharp can write. */
-export function resolveImageFormat(
-  requested: ImageOutputFormat,
-  source: ImageSourceFormat,
-): ResolvedImageFormat {
+export function resolveImageFormat(requested: ImageOutputFormat, source: ImageSourceFormat): ResolvedImageFormat {
   if (requested !== 'original') return requested
   if (source === 'bmp') return 'png'
   // Nothing here can write HEVC stills, and JPEG opens everywhere.

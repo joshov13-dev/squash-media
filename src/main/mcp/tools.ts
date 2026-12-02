@@ -50,9 +50,17 @@ const optionsSchema = {
     description: 'Only set what the user asked for; the rest comes from the goal.',
     properties: {
       format: { type: 'string', enum: ['original', 'jpeg', 'png', 'webp', 'avif'], description: '"original" keeps each file\'s format (HEIC becomes JPEG).' },
-      quality: { type: 'integer', minimum: 1, maximum: 100, description: 'Higher is better quality and bigger. 75-85 is hard to tell from the original for most photos.' },
+      quality: {
+        type: 'integer',
+        minimum: 1,
+        maximum: 100,
+        description: 'Higher is better quality and bigger. 75-85 is hard to tell from the original for most photos.',
+      },
       max_dimension: { type: 'integer', minimum: 16, description: 'Shrink so the longest side is at most this many pixels. Never enlarges.' },
-      target_size: { type: ['string', 'number'], description: 'Largest file size, e.g. "500KB" or "2MB" (a number means MB). Finds the best quality that fits.' },
+      target_size: {
+        type: ['string', 'number'],
+        description: 'Largest file size, e.g. "500KB" or "2MB" (a number means MB). Finds the best quality that fits.',
+      },
       lossless: { type: 'boolean', description: 'Keep every pixel. Saves less space.' },
       keep_metadata: { type: 'boolean', description: 'Keep EXIF such as camera, date taken and GPS location. Default false (stripped for privacy).' },
     },
@@ -62,11 +70,19 @@ const optionsSchema = {
     type: 'object',
     description: 'Only set what the user asked for; the rest comes from the goal.',
     properties: {
-      codec: { type: 'string', enum: ['h264', 'hevc', 'av1', 'vp9'], description: 'h264 plays everywhere; hevc is about half the size; av1 is smallest but slow on a CPU; vp9 for WebM.' },
+      codec: {
+        type: 'string',
+        enum: ['h264', 'hevc', 'av1', 'vp9'],
+        description: 'h264 plays everywhere; hevc is about half the size; av1 is smallest but slow on a CPU; vp9 for WebM.',
+      },
       container: { type: 'string', enum: ['mp4', 'mkv', 'webm'] },
       quality: { type: 'integer', description: 'Constant quality (CRF/RF). Lower is better and bigger. h264/hevc 18-28 is typical, av1/vp9 25-40.' },
       target_size: { type: ['string', 'number'], description: 'Largest file size, e.g. "10MB" (a number means MB). Uses a two-pass encode to fit.' },
-      resolution: { type: 'string', enum: ['original', '2160p', '1440p', '1080p', '720p', '480p'], description: 'Cap the height (short side for portrait video). Never upscales.' },
+      resolution: {
+        type: 'string',
+        enum: ['original', '2160p', '1440p', '1080p', '720p', '480p'],
+        description: 'Cap the height (short side for portrait video). Never upscales.',
+      },
       max_fps: { type: 'integer', minimum: 0, description: 'Cap the frame rate, e.g. 30. 0 keeps the original.' },
       audio: { type: 'string', enum: ['keep', 'aac', 'opus', 'none'], description: '"keep" copies the original audio untouched.' },
       audio_kbps: { type: 'integer', minimum: 32, maximum: 512 },
@@ -76,7 +92,10 @@ const optionsSchema = {
         description: 'auto (default) uses the graphics card when it can, which is many times faster; cpu makes slightly smaller files.',
       },
       speed: { type: 'string', enum: ['fastest', 'fast', 'medium', 'slow'], description: 'Slower squeezes a little harder on the CPU.' },
-      keep_location: { type: 'boolean', description: 'Keep the GPS location phones record in videos. Default false (removed for privacy); the recording date is always kept.' },
+      keep_location: {
+        type: 'boolean',
+        description: 'Keep the GPS location phones record in videos. Default false (removed for privacy); the recording date is always kept.',
+      },
     },
     additionalProperties: false,
   },
@@ -88,13 +107,16 @@ const optionsSchema = {
         type: 'string',
         enum: ['same-folder', 'folder', 'replace'],
         description:
-          'same-folder: next to the originals (default). folder: into output.folder. replace: the copy takes the original\'s place and the original goes to the Recycle Bin/Trash; only when the user clearly asked to replace or overwrite, and set confirm_replace_originals.',
+          "same-folder: next to the originals (default). folder: into output.folder. replace: the copy takes the original's place and the original goes to the Recycle Bin/Trash; only when the user clearly asked to replace or overwrite, and set confirm_replace_originals.",
       },
       folder: { type: 'string', description: 'Absolute path of the folder to save into (mode "folder"). Created if missing.' },
-      name_pattern: { type: 'string', description: `File name pattern without extension. Tokens: ${NAME_TOKENS.map((t) => t.token).join(' ')}. Default "{name}_compressed".` },
+      name_pattern: {
+        type: 'string',
+        description: `File name pattern without extension. Tokens: ${NAME_TOKENS.map((t) => t.token).join(' ')}. Default "{name}_compressed".`,
+      },
       keep_subfolders: { type: 'boolean', description: 'In folder mode, recreate the subfolders of added folders. Default true.' },
       keep_original_if_larger: { type: 'boolean', description: 'If the copy would be bigger, keep the original instead. Default true.' },
-      keep_dates: { type: 'boolean', description: 'Copy the original\'s modified date onto the copy. Default true.' },
+      keep_dates: { type: 'boolean', description: "Copy the original's modified date onto the copy. Default true." },
     },
     additionalProperties: false,
   },
@@ -152,7 +174,7 @@ export const TOOLS: Tool[] = [
     name: 'get_capabilities',
     title: 'What SquashMedia can do on this computer',
     description:
-      'Lists the goals (presets), supported file types, output options, name pattern tokens, and this computer\'s hardware: CPU, graphics card and which GPU video encoders work. Call once before your first compression if you need to choose settings or estimate how long video will take.',
+      "Lists the goals (presets), supported file types, output options, name pattern tokens, and this computer's hardware: CPU, graphics card and which GPU video encoders work. Call once before your first compression if you need to choose settings or estimate how long video will take.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: async (_args, engine) => {
@@ -180,7 +202,9 @@ export const TOOLS: Tool[] = [
         ],
         terms: TERMS_NOTICE,
       }
-      const gpu = data.hardware.gpu_video_encoders.length ? `GPU encoding: ${data.hardware.gpu_video_encoders.join(', ')}` : 'No GPU encoder, videos use the CPU'
+      const gpu = data.hardware.gpu_video_encoders.length
+        ? `GPU encoding: ${data.hardware.gpu_video_encoders.join(', ')}`
+        : 'No GPU encoder, videos use the CPU'
       return text(`SquashMedia ${data.version} on ${hw.cpuModel}. ${gpu}.`, data)
     },
   },
@@ -188,12 +212,17 @@ export const TOOLS: Tool[] = [
     name: 'inspect_media',
     title: 'Look at photos and videos',
     description:
-      'Reads the photos and videos at the given paths (folders are searched) and reports each file\'s size, dimensions, format or codec, and for videos the duration, frame rate and audio. Nothing is changed. Use it to answer questions about files or to plan a compression.',
+      "Reads the photos and videos at the given paths (folders are searched) and reports each file's size, dimensions, format or codec, and for videos the duration, frame rate and audio. Nothing is changed. Use it to answer questions about files or to plan a compression.",
     inputSchema: {
       type: 'object',
       properties: {
         paths: pathsSchema,
-        max_files: { type: 'integer', minimum: 1, maximum: 5000, description: 'How many files to list in detail (default 200). Totals always cover everything.' },
+        max_files: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 5000,
+          description: 'How many files to list in detail (default 200). Totals always cover everything.',
+        },
       },
       required: ['paths'],
       additionalProperties: false,
@@ -257,7 +286,10 @@ export const TOOLS: Tool[] = [
           quality_used: r.qualityUsed,
           note: r.note,
         }
-        return text(`${formatBytes(f.sizeBytes)} → about ${formatBytes(r.estimatedBytes)} as ${r.outputFormat.toUpperCase()} ${r.outputWidth}×${r.outputHeight}.`, data)
+        return text(
+          `${formatBytes(f.sizeBytes)} → about ${formatBytes(r.estimatedBytes)} as ${r.outputFormat.toUpperCase()} ${r.outputWidth}×${r.outputHeight}.`,
+          data,
+        )
       }
       const r = await generateVideoPreview({ filePath: path, info: f.info, config: o.video }, await engine.hardware(), new AbortController().signal)
       const data = {
@@ -288,7 +320,10 @@ export const TOOLS: Tool[] = [
         paths: pathsSchema,
         ...optionsSchema,
         dry_run: { type: 'boolean', description: 'Only report what would happen.' },
-        confirm_replace_originals: { type: 'boolean', description: 'Must be true when output.mode is "replace". Only set it when the user asked to replace the originals.' },
+        confirm_replace_originals: {
+          type: 'boolean',
+          description: 'Must be true when output.mode is "replace". Only set it when the user asked to replace the originals.',
+        },
         wait_seconds: { type: 'number', minimum: 0, maximum: 55, description: 'How long to wait for the batch before returning (default 25).' },
       },
       required: ['paths'],
@@ -311,17 +346,27 @@ export const TOOLS: Tool[] = [
       }
       const { files, rejected } = await engine.inspect(asPaths(args.paths))
       if (!files.length) {
-        return fail(`No photos or videos found.${rejected.length ? ` Skipped: ${rejected.slice(0, 5).map((r) => `${r.path} (${r.reason})`).join('; ')}` : ''}`)
+        return fail(
+          `No photos or videos found.${
+            rejected.length
+              ? ` Skipped: ${rejected
+                  .slice(0, 5)
+                  .map((r) => `${r.path} (${r.reason})`)
+                  .join('; ')}`
+              : ''
+          }`,
+        )
       }
       const hw = await engine.hardware()
       const videos = files.filter((f) => f.type === 'video')
       if (videos.length && !hw.ffmpegAvailable) return fail(FFMPEG_MISSING)
       if (args.dry_run) {
         const plan = await engine.plan(files, o)
-        return text(
-          `Dry run: ${files.length} files with goal "${o.goal.name}" would take about ${plan.estimate || 'a moment'}. Nothing was written.`,
-          { goal: goalShortName(o.goal), ...plan, skipped: rejected.slice(0, 50) },
-        )
+        return text(`Dry run: ${files.length} files with goal "${o.goal.name}" would take about ${plan.estimate || 'a moment'}. Nothing was written.`, {
+          goal: goalShortName(o.goal),
+          ...plan,
+          skipped: rejected.slice(0, 50),
+        })
       }
       const batchId = await engine.start(files, o)
       const status = await engine.wait(batchId, clampWait(args.wait_seconds, 25))
@@ -332,7 +377,7 @@ export const TOOLS: Tool[] = [
     name: 'get_compression_status',
     title: 'Check on a compression batch',
     description:
-      'Progress and results for a batch started by compress_media: files done, failed and still running, space saved, time left, and each file\'s output path or error. Waits up to wait_seconds for the batch to finish first, so call it in a loop for long batches and tell the user the time left.',
+      "Progress and results for a batch started by compress_media: files done, failed and still running, space saved, time left, and each file's output path or error. Waits up to wait_seconds for the batch to finish first, so call it in a loop for long batches and tell the user the time left.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -345,7 +390,10 @@ export const TOOLS: Tool[] = [
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: async (args, engine) => {
       const status = await engine.wait(String(args.batch_id), clampWait(args.wait_seconds, 30))
-      if (!status) return fail(`No batch "${String(args.batch_id)}". Batches only last while this SquashMedia server runs. Known: ${engine.batchIds().join(', ') || 'none'}.`)
+      if (!status)
+        return fail(
+          `No batch "${String(args.batch_id)}". Batches only last while this SquashMedia server runs. Known: ${engine.batchIds().join(', ') || 'none'}.`,
+        )
       return statusResult(status, 0)
     },
   },
@@ -448,6 +496,11 @@ function statusResult(s: Awaited<ReturnType<Engine['status']>> & object, skipped
       : `${s.state === 'cancelled' ? 'Cancelled' : 'Finished'}: ${parts.join(', ')}.`
   // Long batches: list the interesting files, not thousands of rows.
   const files = s.files.length > 200 ? s.files.filter((f) => f.status === 'failed' || f.status === 'processing').slice(0, 200) : s.files
-  const data = { ...s, files, files_listed: files.length < s.files.length ? 'only failed and running files are listed' : undefined, unreadable_paths_skipped: skippedPaths || undefined }
+  const data = {
+    ...s,
+    files,
+    files_listed: files.length < s.files.length ? 'only failed and running files are listed' : undefined,
+    unreadable_paths_skipped: skippedPaths || undefined,
+  }
   return { ...text(head, data), isError: s.state !== 'running' && s.failed > 0 && s.failed === s.total }
 }

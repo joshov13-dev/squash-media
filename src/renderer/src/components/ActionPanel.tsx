@@ -34,7 +34,9 @@ export function ActionPanel() {
   const kinds = useQueueKinds()
   const start = useQueue((s) => s.start)
   const stopAll = useQueue((s) => s.stopAll)
-  const waitingBytes = useQueue((s) => s.jobs.filter((j) => j.status === 'pending' || j.status === 'failed' || j.status === 'cancelled').reduce((n, j) => n + j.sizeBytes, 0))
+  const waitingBytes = useQueue((s) =>
+    s.jobs.filter((j) => j.status === 'pending' || j.status === 'failed' || j.status === 'cancelled').reduce((n, j) => n + j.sizeBytes, 0),
+  )
   const { running, runnable } = useRunState()
   const hasJobs = useQueue((s) => s.jobs.length > 0)
   const where: OutputMode = output.mode === 'folder' && output.folder ? 'folder' : output.mode === 'overwrite' ? 'overwrite' : 'suffix'
@@ -102,7 +104,10 @@ export function ActionPanel() {
           </p>
           {where === 'folder' && (
             <div className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate rounded-md border border-line bg-raised px-2.5 py-1.5 text-[12px] text-ink-2" title={output.folder ?? ''}>
+              <span
+                className="min-w-0 flex-1 truncate rounded-md border border-line bg-raised px-2.5 py-1.5 text-[12px] text-ink-2"
+                title={output.folder ?? ''}
+              >
                 {output.folder}
               </span>
               <Button size="sm" onClick={() => void chooseFolder()}>
@@ -137,7 +142,13 @@ export function ActionPanel() {
           </Button>
         )}
         <p className="num mt-2 text-center text-[12px] text-ink-3">
-          {running ? 'Stopping keeps the files that already finished.' : runnable ? `${formatBytes(waitingBytes)} to squash · Ctrl+Enter` : hasJobs ? 'All done. Add more files to go again.' : 'Add files first'}
+          {running
+            ? 'Stopping keeps the files that already finished.'
+            : runnable
+              ? `${formatBytes(waitingBytes)} to squash · Ctrl+Enter`
+              : hasJobs
+                ? 'All done. Add more files to go again.'
+                : 'Add files first'}
         </p>
       </div>
     </aside>

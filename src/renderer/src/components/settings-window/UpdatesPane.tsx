@@ -120,7 +120,6 @@ export function UpdatesPane() {
           onChange={(checkForUpdates) => setPrefs({ checkForUpdates })}
         />
       </Group>
-
     </div>
   )
 }

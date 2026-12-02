@@ -41,4 +41,5 @@ export const TERMS_SUMMARY: string[] = [
 ]
 
 /** One line for places with no screen to accept on: the command line and AI apps. */
-export const TERMS_NOTICE = 'Use of SquashMedia is subject to its terms (DISCLAIMER.md): no warranty, keep backups, and only process media you have the right to use.'
+export const TERMS_NOTICE =
+  'Use of SquashMedia is subject to its terms (DISCLAIMER.md): no warranty, keep backups, and only process media you have the right to use.'

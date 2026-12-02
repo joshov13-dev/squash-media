@@ -2,15 +2,7 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  flushLogs,
-  listLogFiles,
-  logFilePath,
-  logger,
-  readRecentLog,
-  setVerboseLogging,
-  useLogsDir,
-} from '../src/main/logger'
+import { flushLogs, listLogFiles, logFilePath, logger, readRecentLog, setVerboseLogging, useLogsDir } from '../src/main/logger'
 import { tempDir } from './helpers'
 
 describe('logger', () => {
@@ -78,7 +70,7 @@ describe('logger', () => {
     expect(existsSync(notLogFile)).toBe(true)
   })
 
-  it('stops writing info/debug once today\'s file is big, but keeps warnings and errors', async () => {
+  it("stops writing info/debug once today's file is big, but keeps warnings and errors", async () => {
     await writeFile(logFilePath(), 'x'.repeat(11 * 1024 * 1024))
     logger.info('a', 'should be dropped')
     logger.warn('a', 'should still land')
@@ -113,10 +105,7 @@ describe('logger', () => {
     await writeFile(join(dir, 'squashmedia-2020-05-01.log'), '')
     await writeFile(join(dir, 'squashmedia-2021-05-01.log'), '')
     await writeFile(join(dir, 'readme.txt'), '')
-    expect((await listLogFiles()).map((f) => f.split(/[\\/]/).pop())).toEqual([
-      'squashmedia-2020-05-01.log',
-      'squashmedia-2021-05-01.log',
-    ])
+    expect((await listLogFiles()).map((f) => f.split(/[\\/]/).pop())).toEqual(['squashmedia-2020-05-01.log', 'squashmedia-2021-05-01.log'])
     // Confirm nothing outside the dir helper leaked through.
     expect((await readdir(dir)).length).toBeGreaterThanOrEqual(3)
   })

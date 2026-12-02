@@ -33,13 +33,7 @@ export interface NamingInput {
   now?: Date
 }
 
-export function planOutputPath(
-  sourcePath: string,
-  outputExt: string,
-  settings: OutputSettings,
-  relativeDir?: string,
-  naming: NamingInput = {},
-): OutputPlan {
+export function planOutputPath(sourcePath: string, outputExt: string, settings: OutputSettings, relativeDir?: string, naming: NamingInput = {}): OutputPlan {
   const dir = dirname(sourcePath)
   const base = basename(sourcePath, extname(sourcePath))
   const named = (template: string): string =>

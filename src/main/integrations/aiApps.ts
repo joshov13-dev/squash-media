@@ -73,7 +73,7 @@ export function aiApps(d: Dirs): AiAppDef[] {
       detect: join(d.home, '.codeium', 'windsurf'),
       config: join(d.home, '.codeium', 'windsurf', 'mcp_config.json'),
       format: 'mcpServers',
-      after: 'Press Refresh in Windsurf\'s MCP settings.',
+      after: "Press Refresh in Windsurf's MCP settings.",
     },
     {
       id: 'lmstudio',

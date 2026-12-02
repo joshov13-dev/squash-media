@@ -21,15 +21,7 @@ import type {
 } from '@shared/types'
 import { imageThreadBudget } from '../threadpool'
 import { AbortError } from '../utils/process'
-import {
-  calibrationKey,
-  imageKey,
-  imageLaneSpeedup,
-  predictImageSeconds,
-  predictVideoFps,
-  predictVideoSeconds,
-  type CalibrationStore,
-} from './etaCalculator'
+import { calibrationKey, imageKey, imageLaneSpeedup, predictImageSeconds, predictVideoFps, predictVideoSeconds, type CalibrationStore } from './etaCalculator'
 import { compressImage } from './imageProcessor'
 import { friendlyError } from './friendlyErrors'
 import {
@@ -263,7 +255,13 @@ export class JobQueue {
     const sourceStat = await stat(req.filePath)
     item.sourceMtimeMs = sourceStat.mtimeMs
     const format = resolveImageFormat(config.format, info.format)
-    const natural = planOutputPath(req.filePath, imageOutputExtension(req.filePath, info.format, format), req.output, req.relativeDir, this.naming(item, sourceStat))
+    const natural = planOutputPath(
+      req.filePath,
+      imageOutputExtension(req.filePath, info.format, format),
+      req.output,
+      req.relativeDir,
+      this.naming(item, sourceStat),
+    )
     if (await this.skipIfDone(item, natural)) return
     const plan = this.claim(item, natural)
     const started = Date.now()

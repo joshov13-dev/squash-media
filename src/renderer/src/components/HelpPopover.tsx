@@ -67,8 +67,7 @@ export function HelpPopover() {
             ))}
           </ol>
           <p className="mt-3 leading-relaxed text-ink-3">
-            Fine-tune has every setting. To give one file its own settings, select it, open Fine-tune and choose “This photo only” or “This video
-            only”.
+            Fine-tune has every setting. To give one file its own settings, select it, open Fine-tune and choose “This photo only” or “This video only”.
           </p>
 
           <h4 className="mt-5 font-display text-[13px] font-semibold text-ink">Keyboard</h4>

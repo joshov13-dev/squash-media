@@ -82,10 +82,7 @@ export function GeneralPane() {
           <Segmented
             value={String(prefs.photosAtOnce)}
             onChange={(v) => set({ photosAtOnce: Number(v) })}
-            options={[
-              { value: '0', label: 'Auto' },
-              ...['1', '2', '4', '8'].map((v) => ({ value: v, label: v })),
-            ]}
+            options={[{ value: '0', label: 'Auto' }, ...['1', '2', '4', '8'].map((v) => ({ value: v, label: v }))]}
           />
         </Field>
         <Toggle
@@ -141,8 +138,8 @@ export function GeneralPane() {
 
       <Group title="Diagnostics">
         <p className="text-[12px] leading-relaxed text-ink-3">
-          SquashMedia keeps a log of what it does: files compressed, problems, and settings changes. Run something, then copy the log here to
-          share it. It includes file names and paths, but never the files themselves.
+          SquashMedia keeps a log of what it does: files compressed, problems, and settings changes. Run something, then copy the log here to share it. It
+          includes file names and paths, but never the files themselves.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="raised" onClick={() => void api.openLogsFolder()}>

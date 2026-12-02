@@ -13,8 +13,7 @@ const shortName = (p: string): string => p.split(/[\\/]/).filter(Boolean).pop() 
 function WatchCard({ folder, status }: { folder: WatchFolder; status?: WatchStatus }) {
   const prefs = useSettings((s) => s.preferences)
   const setPrefs = useSettings((s) => s.setPreferences)
-  const update = (patch: Partial<WatchFolder>): void =>
-    setPrefs({ watchFolders: prefs.watchFolders.map((w) => (w.id === folder.id ? { ...w, ...patch } : w)) })
+  const update = (patch: Partial<WatchFolder>): void => setPrefs({ watchFolders: prefs.watchFolders.map((w) => (w.id === folder.id ? { ...w, ...patch } : w)) })
   const remove = (): void => setPrefs({ watchFolders: prefs.watchFolders.filter((w) => w.id !== folder.id) })
 
   const chooseOutput = async (): Promise<void> => {
@@ -115,8 +114,8 @@ export function WatchPane() {
         }
       >
         <p className="text-[12px] leading-relaxed text-ink-3">
-          New photos and videos saved into these folders (or folders inside them) are compressed on their own, as soon as they have finished
-          copying. Files already there are left alone. Point it at a phone backup, screenshots or screen recordings folder.
+          New photos and videos saved into these folders (or folders inside them) are compressed on their own, as soon as they have finished copying. Files
+          already there are left alone. Point it at a phone backup, screenshots or screen recordings folder.
         </p>
         {prefs.watchFolders.length === 0 ? (
           <p className="rounded-lg bg-hover/50 px-3 py-6 text-center text-ink-3">No folders yet.</p>
@@ -130,9 +129,7 @@ export function WatchPane() {
       </Group>
 
       <Group title="Keep it running">
-        <p className="text-[12px] leading-relaxed text-ink-3">
-          Watching only happens while SquashMedia is open. Minimised is fine.
-        </p>
+        <p className="text-[12px] leading-relaxed text-ink-3">Watching only happens while SquashMedia is open. Minimised is fine.</p>
         {login !== null && (
           <Toggle
             label="Open SquashMedia when I sign in"

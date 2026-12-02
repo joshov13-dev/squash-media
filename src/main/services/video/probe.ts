@@ -3,7 +3,6 @@ import type { VideoInfo } from '@shared/types'
 import { getBinaryPaths } from '../../binaries'
 import { runProcess, tailError } from '../../utils/process'
 
-
 // ---------------------------------------------------------------------------
 // Probing
 // ---------------------------------------------------------------------------
@@ -58,7 +57,7 @@ export function parseProbe(json: ProbeJson): VideoInfo {
 
   const pix = video.pix_fmt ?? 'yuv420p'
   const depthMatch = pix.match(/p(10|12|16)/)
-  const bitDepth = depthMatch ? Number(depthMatch[1]) : num(video.bits_per_raw_sample) ?? 8
+  const bitDepth = depthMatch ? Number(depthMatch[1]) : (num(video.bits_per_raw_sample) ?? 8)
 
   // Phones store portrait video as landscape plus a rotation flag.
   const rotation = video.side_data_list?.find((d) => typeof d.rotation === 'number')?.rotation ?? num(video.tags?.rotate) ?? 0
@@ -92,11 +91,9 @@ export function parseProbe(json: ProbeJson): VideoInfo {
 
 export async function probeVideo(filePath: string): Promise<VideoInfo> {
   const { ffprobe } = getBinaryPaths()
-  const { code, stdout, stderr } = await runProcess(
-    ffprobe,
-    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', filePath],
-    { timeoutMs: 30_000 },
-  )
+  const { code, stdout, stderr } = await runProcess(ffprobe, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', filePath], {
+    timeoutMs: 30_000,
+  })
   if (code !== 0) throw new Error(tailError(stderr) || 'ffprobe failed')
   return parseProbe(JSON.parse(stdout.toString('utf8')) as ProbeJson)
 }

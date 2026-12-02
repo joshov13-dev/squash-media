@@ -71,8 +71,7 @@ async function expand(paths: string[], rejected: ResolveResult['rejected']): Pro
       const ts = extname(p).toLowerCase() === '.ts'
       if (classifyPath(p) && (!ts || (await looksLikeTransportStream(p).catch(() => false)))) {
         out.push({ path: p, relativeDir: depth > 0 ? relative(dirname(root), dirname(p)) : undefined })
-      }
-      else if (depth === 0) rejected.push({ path: p, reason: 'Unsupported file type' })
+      } else if (depth === 0) rejected.push({ path: p, reason: 'Unsupported file type' })
     }
   }
   for (const p of paths) {

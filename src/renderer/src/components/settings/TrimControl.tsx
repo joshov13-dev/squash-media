@@ -62,8 +62,8 @@ export function TrimControl({ job }: { job: MediaJob & { info: VideoInfo } }) {
         </Field>
       </div>
       <p className="num text-[12px] text-ink-3">
-        {job.trim ? `Keeps ${formatTimecode(end - start)} of ${formatTimecode(duration)}.` : 'Drag the ends to cut the start or end off.'} Only
-        affects this video.
+        {job.trim ? `Keeps ${formatTimecode(end - start)} of ${formatTimecode(duration)}.` : 'Drag the ends to cut the start or end off.'} Only affects this
+        video.
       </p>
     </Section>
   )

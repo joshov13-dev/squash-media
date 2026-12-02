@@ -90,7 +90,9 @@ export function UpdateBanner() {
         </IconButton>
       </div>
       {notesOpen && u.notes && (
-        <p className="max-h-40 overflow-y-auto border-t border-line px-4 py-3 text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2 select-text">{u.notes}</p>
+        <p className="max-h-40 overflow-y-auto border-t border-line px-4 py-3 text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2 select-text">
+          {u.notes}
+        </p>
       )}
     </div>
   )

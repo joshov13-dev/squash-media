@@ -33,7 +33,7 @@ export function StatusBar() {
 
   return (
     <footer className="flex h-8 shrink-0 items-center gap-5 border-t border-line bg-panel px-3 text-[12px]">
-      {(
+      {
         <>
           <HardwarePopover>
             <button type="button" className="flex h-6 max-w-[240px] items-center gap-1.5 rounded px-1.5 text-ink-2 hover:bg-raised hover:text-ink">
@@ -53,7 +53,7 @@ export function StatusBar() {
           {hasGpu && load!.gpuEncoderPercent !== null && <Reading label="Encoder" value={load!.gpuEncoderPercent} />}
           <Reading label="RAM" value={load?.memoryPercent ?? null} />
         </>
-      )}
+      }
 
       <div className="flex-1" />
 

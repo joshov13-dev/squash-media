@@ -6,16 +6,7 @@ import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readPreferencesFile } from '../src/main/preferences'
-import {
-  assetName,
-  ChecksumError,
-  downloadVerified,
-  findOwnAsset,
-  GITHUB_RELEASES,
-  parseSums,
-  releaseBase,
-  shouldOffer,
-} from '../src/main/updateCore'
+import { assetName, ChecksumError, downloadVerified, findOwnAsset, GITHUB_RELEASES, parseSums, releaseBase, shouldOffer } from '../src/main/updateCore'
 import { tempDir } from './helpers'
 
 const sha = (b: Buffer | string): string => createHash('sha256').update(b).digest('hex')

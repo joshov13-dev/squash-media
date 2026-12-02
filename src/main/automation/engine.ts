@@ -143,7 +143,14 @@ export class Engine {
     const taken = new Set<string>()
     const key = (p: string): string => (process.platform === 'win32' || process.platform === 'darwin' ? p.toLowerCase() : p)
     // The real run names files from their modified date too ({modified}).
-    const modified = await Promise.all(reqs.map((r) => stat(r.filePath).then((s) => s.mtime, () => undefined)))
+    const modified = await Promise.all(
+      reqs.map((r) =>
+        stat(r.filePath).then(
+          (s) => s.mtime,
+          () => undefined,
+        ),
+      ),
+    )
     const planned = reqs.map((r, i): PlannedFile => {
       const ext =
         r.type === 'image'

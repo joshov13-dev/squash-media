@@ -5,14 +5,7 @@ import { CONTAINER_EXTENSIONS, ENCODER_LABELS, resolveAudioMode } from '@shared/
 import type { HardwareProfile, VideoInfo, VideoJobConfig, VideoPreviewRequest, VideoPreviewResult } from '@shared/types'
 import { getBinaryPaths } from '../binaries'
 import { AbortError, runProcess, tailError } from '../utils/process'
-import {
-  firstPassSpeedRatio,
-  outputFrameCount,
-  predictVideoFps,
-  VideoEtaTracker,
-  type CalibrationStore,
-  type VideoWorkload,
-} from './etaCalculator'
+import { firstPassSpeedRatio, outputFrameCount, predictVideoFps, VideoEtaTracker, type CalibrationStore, type VideoWorkload } from './etaCalculator'
 import {
   audioKbpsFor,
   buildVideoArgs,
@@ -166,7 +159,12 @@ async function encodeWith(o: EncodeVideoOptions, plan: Attempt, retryingOnCpu: b
   let bitrate: number | undefined
   if (config.rateControl === 'bitrate') bitrate = config.targetBitrateKbps
   if (config.rateControl === 'targetSize') {
-    bitrate = computeTargetBitrate(workload.durationSeconds, config.targetMaxSizeBytes, audioKbpsFor(config, info, audio), audio === 'none' ? 0 : info.audioStreams)
+    bitrate = computeTargetBitrate(
+      workload.durationSeconds,
+      config.targetMaxSizeBytes,
+      audioKbpsFor(config, info, audio),
+      audio === 'none' ? 0 : info.audioStreams,
+    )
     if (bitrate < 150) notes.push(`Very low bitrate (${bitrate} kbps). Try a smaller resolution`)
   }
 
@@ -278,11 +276,7 @@ function toUint8(buf: Buffer): Uint8Array {
  * then grab the same frame from source and clip for a side-by-side view.
  * The clip also gives a real measured encode speed and a size estimate.
  */
-export async function generateVideoPreview(
-  req: VideoPreviewRequest,
-  hardware: HardwareProfile | null,
-  signal?: AbortSignal,
-): Promise<VideoPreviewResult> {
+export async function generateVideoPreview(req: VideoPreviewRequest, hardware: HardwareProfile | null, signal?: AbortSignal): Promise<VideoPreviewResult> {
   const { info, config } = req
   const window = trimWindow(info, config)
   const length = window.duration
@@ -352,10 +346,7 @@ export async function generateVideoPreview(
 
     const sampleBytes = (await stat(samplePath)).size
     const mid = sampleSeconds / 2
-    const [before, after] = await Promise.all([
-      extractFrame(req.filePath, start + mid, { signal }),
-      extractFrame(samplePath, mid, { signal }),
-    ])
+    const [before, after] = await Promise.all([extractFrame(req.filePath, start + mid, { signal }), extractFrame(samplePath, mid, { signal })])
 
     let estimatedBytes = Math.round((sampleBytes / sampleSeconds) * length)
     if (config.rateControl === 'targetSize') estimatedBytes = Math.min(estimatedBytes, config.targetMaxSizeBytes)

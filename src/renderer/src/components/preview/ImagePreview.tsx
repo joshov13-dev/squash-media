@@ -158,9 +158,7 @@ export function ImagePreview({ job }: { job: MediaJob & { info: ImageInfo } }) {
           loading={loading}
           afterLabel={view === 'saved' && hasResult ? 'Saved' : 'Compressed'}
         />
-        {error && (
-          <div className="absolute inset-x-0 bottom-14 mx-auto w-fit max-w-[80%] rounded-lg bg-raised px-3 py-2 text-[12px] text-brick">{error}</div>
-        )}
+        {error && <div className="absolute inset-x-0 bottom-14 mx-auto w-fit max-w-[80%] rounded-lg bg-raised px-3 py-2 text-[12px] text-brick">{error}</div>}
       </div>
 
       <div className={cn('grid h-16 shrink-0 grid-cols-4 items-center gap-4 px-4 transition-opacity', loading && result && 'opacity-50')}>

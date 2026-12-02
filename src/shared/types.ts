@@ -284,15 +284,7 @@ export type LegalFileId = 'terms' | 'licence' | 'third-party' | 'ffmpeg-licence'
 // Jobs and progress
 // ---------------------------------------------------------------------------
 
-export type JobStatus =
-  | 'pending'
-  | 'queued'
-  | 'analyzing'
-  | 'processing'
-  | 'completed'
-  | 'skipped'
-  | 'failed'
-  | 'cancelled'
+export type JobStatus = 'pending' | 'queued' | 'analyzing' | 'processing' | 'completed' | 'skipped' | 'failed' | 'cancelled'
 
 export interface ProgressStatus {
   jobId: string

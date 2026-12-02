@@ -159,7 +159,11 @@ export const useQueue = create<QueueState>()((set, get) => ({
   clearFinished: () =>
     set((s) => {
       const jobs = s.jobs.filter((j) => j.status !== 'completed' && j.status !== 'skipped')
-      return { jobs, selectedId: jobs.some((j) => j.id === s.selectedId) ? s.selectedId : (jobs[0]?.id ?? null), thumbnails: keepThumbnails(s.thumbnails, jobs) }
+      return {
+        jobs,
+        selectedId: jobs.some((j) => j.id === s.selectedId) ? s.selectedId : (jobs[0]?.id ?? null),
+        thumbnails: keepThumbnails(s.thumbnails, jobs),
+      }
     }),
 
   clearAll: () => {
@@ -266,7 +270,11 @@ export const useQueue = create<QueueState>()((set, get) => ({
     if (!watch?.enabled) return
     const goal = GOALS.find((g) => g.id === watch.goalId) ?? GOALS[0]
     const { files } = await api.resolveMedia(paths)
-    const outputs = new Set(get().jobs.map((j) => j.outputPath?.toLowerCase()).filter(Boolean))
+    const outputs = new Set(
+      get()
+        .jobs.map((j) => j.outputPath?.toLowerCase())
+        .filter(Boolean),
+    )
     const known = new Set(get().jobs.map((j) => j.filePath.toLowerCase()))
     const fresh = files.filter(
       (f) =>

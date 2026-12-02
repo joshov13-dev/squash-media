@@ -26,7 +26,11 @@ function SavePreset({ onSave }: { onSave: (name: string) => void }) {
         </span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={6} className="z-50 w-64 rounded-lg border border-line bg-raised p-3 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)]">
+        <Popover.Content
+          align="end"
+          sideOffset={6}
+          className="z-50 w-64 rounded-lg border border-line bg-raised p-3 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)]"
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault()

@@ -1,14 +1,7 @@
 import { open, readFile } from 'node:fs/promises'
 import sharp, { type Sharp, type SharpOptions } from 'sharp'
 import { resolveImageFormat, type ResolvedImageFormat } from '@shared/codecs'
-import type {
-  ImageInfo,
-  ImageJobConfig,
-  ImagePreviewRequest,
-  ImagePreviewResult,
-  ImageResizeConfig,
-  ImageSourceFormat,
-} from '@shared/types'
+import type { ImageInfo, ImageJobConfig, ImagePreviewRequest, ImagePreviewResult, ImageResizeConfig, ImageSourceFormat } from '@shared/types'
 import { decodeBmp, isBmp } from './bmp'
 import { decodeHeic } from './heic'
 import { stripJpegMetadata } from './jpegStrip'
@@ -153,11 +146,7 @@ function openImage(img: LoadedImage): Sharp {
 // ---------------------------------------------------------------------------
 
 /** Output size for a resize setting. Never enlarges. */
-export function computeOutputSize(
-  width: number,
-  height: number,
-  resize: ImageResizeConfig,
-): { width: number; height: number } {
+export function computeOutputSize(width: number, height: number, resize: ImageResizeConfig): { width: number; height: number } {
   let scale = 1
   if (resize.mode === 'percentage') {
     scale = Math.min(1, Math.max(0.01, resize.percentage / 100))
@@ -201,17 +190,11 @@ export function applyEncoder(s: Sharp, format: ResolvedImageFormat, o: EncodeOpt
         ? s.png({ compressionLevel: 9, adaptiveFiltering: o.pngAdaptiveFiltering ?? true, effort: 10, palette: false })
         : s.png({ palette: true, quality: q, effort: 10, compressionLevel: 9, dither: 1 })
     case 'webp':
-      return o.lossless
-        ? s.webp({ lossless: true, effort: big ? 4 : 6 })
-        : s.webp({ quality: q, effort: big ? 4 : 5, smartSubsample: true })
+      return o.lossless ? s.webp({ lossless: true, effort: big ? 4 : 6 }) : s.webp({ quality: q, effort: big ? 4 : 5, smartSubsample: true })
     case 'avif':
-      return o.lossless
-        ? s.avif({ lossless: true, effort: 4 })
-        : s.avif({ quality: q, effort: 4, chromaSubsampling: q >= 90 ? '4:4:4' : '4:2:0' })
+      return o.lossless ? s.avif({ lossless: true, effort: 4 }) : s.avif({ quality: q, effort: 4, chromaSubsampling: q >= 90 ? '4:4:4' : '4:2:0' })
     case 'tiff':
-      return o.lossless
-        ? s.tiff({ compression: 'deflate', predictor: 'horizontal' })
-        : s.tiff({ compression: 'jpeg', quality: q })
+      return o.lossless ? s.tiff({ compression: 'deflate', predictor: 'horizontal' }) : s.tiff({ compression: 'jpeg', quality: q })
   }
 }
 
@@ -260,7 +243,9 @@ export async function encodeToTarget(
   let best: { data: Buffer; quality: number; width: number; height: number } | null = null
 
   for (let round = 0; round < 5; round++) {
-    const raw = await pipeline(img, { ...p, width, height }).raw().toBuffer({ resolveWithObject: true })
+    const raw = await pipeline(img, { ...p, width, height })
+      .raw()
+      .toBuffer({ resolveWithObject: true })
     const rawOpts: SharpOptions = {
       raw: { width: raw.info.width, height: raw.info.height, channels: raw.info.channels as 1 | 2 | 3 | 4 },
     }
@@ -319,12 +304,7 @@ export interface CompressOptions {
   targetBytes?: number
 }
 
-export async function compressLoaded(
-  img: LoadedImage,
-  original: Buffer,
-  config: ImageJobConfig,
-  opts: CompressOptions = {},
-): Promise<CompressResult> {
+export async function compressLoaded(img: LoadedImage, original: Buffer, config: ImageJobConfig, opts: CompressOptions = {}): Promise<CompressResult> {
   const format = resolveImageFormat(config.format, img.format)
   const dims = opts.dims ?? computeOutputSize(img.width, img.height, config.resize)
   const resized = dims.width !== img.width || dims.height !== img.height
@@ -431,11 +411,7 @@ const TILE_GRID = 3
  * tiles. Downsampling would smooth away the fine detail that drives file size,
  * so samples are taken at the real output resolution.
  */
-export async function estimateFromTiles(
-  img: LoadedImage,
-  config: ImageJobConfig,
-  dims: { width: number; height: number },
-): Promise<number> {
+export async function estimateFromTiles(img: LoadedImage, config: ImageJobConfig, dims: { width: number; height: number }): Promise<number> {
   const format = resolveImageFormat(config.format, img.format)
   const tile = Math.min(TILE, dims.width, dims.height)
   const raw = await pipeline(img, { ...dims, config: { ...config, stripMetadata: true }, format })

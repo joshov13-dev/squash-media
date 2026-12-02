@@ -142,7 +142,15 @@ export function tailError(stderr: string, lines = 4): string {
   const useful = stderr
     .split(/\r?\n/)
     .map((l) => l.trim())
-    .filter((l) => l && !l.startsWith('frame=') && !l.startsWith('size=') && !/^\s*(Stream|Metadata|Duration|Input|Output|encoder|handler_name|major_brand|minor_version|compatible_brands|creation_time|Side data|Press \[q\])/.test(l))
+    .filter(
+      (l) =>
+        l &&
+        !l.startsWith('frame=') &&
+        !l.startsWith('size=') &&
+        !/^\s*(Stream|Metadata|Duration|Input|Output|encoder|handler_name|major_brand|minor_version|compatible_brands|creation_time|Side data|Press \[q\])/.test(
+          l,
+        ),
+    )
   return useful.slice(-lines).join(' | ') || 'Unknown error'
 }
 

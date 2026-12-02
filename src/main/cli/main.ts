@@ -169,9 +169,7 @@ function printSummary(s: BatchStatus): void {
     else if (f.status === 'cancelled') out(`${name}\n  cancelled`)
   }
   out()
-  out(
-    `${s.completed + s.skipped} of ${s.total} done${s.failed ? `, ${s.failed} failed` : ''}. Saved ${s.saved} in ${formatDuration(s.elapsed_seconds)}.`,
-  )
+  out(`${s.completed + s.skipped} of ${s.total} done${s.failed ? `, ${s.failed} failed` : ''}. Saved ${s.saved} in ${formatDuration(s.elapsed_seconds)}.`)
 }
 
 async function compress(paths: string[], values: Record<string, string | boolean | undefined>): Promise<number> {
@@ -243,7 +241,13 @@ async function info(json: boolean): Promise<number> {
   const engine = new Engine('cli')
   const hw = await engine.hardware()
   if (json) {
-    out(JSON.stringify({ version: __APP_VERSION__, hardware: hw, goals: GOALS.map((g) => ({ goal: goalShortName(g), name: g.name, description: g.description })) }, null, 2))
+    out(
+      JSON.stringify(
+        { version: __APP_VERSION__, hardware: hw, goals: GOALS.map((g) => ({ goal: goalShortName(g), name: g.name, description: g.description })) },
+        null,
+        2,
+      ),
+    )
     return 0
   }
   out(`SquashMedia ${__APP_VERSION__}`)
@@ -267,7 +271,9 @@ async function history(limit: number, json: boolean): Promise<number> {
   for (const r of runs) {
     const live = r.entries.filter((e) => !e.undone)
     const saved = live.reduce((n, e) => n + e.originalBytes - e.outputBytes, 0)
-    out(`${r.id}  ${new Date(r.startedAt).toLocaleString()}  ${r.origin.padEnd(5)} ${r.entries.length} files, saved ${formatBytes(Math.max(0, saved))}${live.length < r.entries.length ? ' (some undone)' : ''}`)
+    out(
+      `${r.id}  ${new Date(r.startedAt).toLocaleString()}  ${r.origin.padEnd(5)} ${r.entries.length} files, saved ${formatBytes(Math.max(0, saved))}${live.length < r.entries.length ? ' (some undone)' : ''}`,
+    )
   }
   return 0
 }

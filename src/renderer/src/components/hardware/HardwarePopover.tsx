@@ -59,9 +59,7 @@ export function HardwarePopover({ children }: { children: ReactNode }) {
               <div>
                 <h4 className="mb-1.5 font-display text-[13px] font-semibold text-ink">Video encoders</h4>
                 {!hw.ffmpegAvailable ? (
-                  <p className="leading-relaxed text-brick">
-                    {FFMPEG_MISSING}
-                  </p>
+                  <p className="leading-relaxed text-brick">{FFMPEG_MISSING}</p>
                 ) : (
                   <table className="w-full">
                     <thead>

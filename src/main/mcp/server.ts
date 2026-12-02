@@ -66,7 +66,13 @@ export class McpServer {
         return ok({})
       case 'tools/list':
         return ok({
-          tools: TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: { title: t.title, ...t.annotations } })),
+          tools: TOOLS.map((t) => ({
+            name: t.name,
+            title: t.title,
+            description: t.description,
+            inputSchema: t.inputSchema,
+            annotations: { title: t.title, ...t.annotations },
+          })),
         })
       case 'tools/call': {
         const name = String(msg.params?.name ?? '')

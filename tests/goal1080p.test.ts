@@ -63,17 +63,21 @@ describe('the Up to 1080p goal', () => {
     expect(args).not.toContain('-vf')
   })
 
-  it.skipIf(!ffmpegAvailable)('really encodes a 1440p portrait clip to 1080x1920', async () => {
-    const dir = await tempDir()
-    const src = join(dir, 'tall.mp4')
-    await makeTestVideo(src, { seconds: 2, width: 1440, height: 2560, fps: 30, audio: true })
-    const info = await probeVideo(src)
-    const out = join(dir, 'tall-out.mp4')
-    await encodeVideo({ input: src, output: out, info, config: { ...goal.video, preset: 'ultrafast' }, hardware: null })
-    const result = await probeVideo(out)
-    expect([result.width, result.height]).toEqual([1080, 1920])
-    expect(result.videoCodec).toBe('hevc')
-    expect(Math.round(result.fps)).toBe(30)
-    expect(result.audioStreams).toBe(1)
-  }, 60_000)
+  it.skipIf(!ffmpegAvailable)(
+    'really encodes a 1440p portrait clip to 1080x1920',
+    async () => {
+      const dir = await tempDir()
+      const src = join(dir, 'tall.mp4')
+      await makeTestVideo(src, { seconds: 2, width: 1440, height: 2560, fps: 30, audio: true })
+      const info = await probeVideo(src)
+      const out = join(dir, 'tall-out.mp4')
+      await encodeVideo({ input: src, output: out, info, config: { ...goal.video, preset: 'ultrafast' }, hardware: null })
+      const result = await probeVideo(out)
+      expect([result.width, result.height]).toEqual([1080, 1920])
+      expect(result.videoCodec).toBe('hevc')
+      expect(Math.round(result.fps)).toBe(30)
+      expect(result.audioStreams).toBe(1)
+    },
+    60_000,
+  )
 })

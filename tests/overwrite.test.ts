@@ -55,7 +55,9 @@ async function run(jobs: JobRequest[]): Promise<{ done: Map<string, JobUpdate>; 
 }
 
 async function png(path: string, colour = '#336699'): Promise<void> {
-  await sharp({ create: { width: 300, height: 200, channels: 3, background: colour } }).png({ compressionLevel: 0 }).toFile(path)
+  await sharp({ create: { width: 300, height: 200, channels: 3, background: colour } })
+    .png({ compressionLevel: 0 })
+    .toFile(path)
 }
 
 async function job(path: string, id: string, output: OutputSettings, patch = {}): Promise<JobRequest> {
@@ -102,7 +104,9 @@ describe('never writing over files that are already there', () => {
   it('other folder: "original kept" copies do not replace a file already there', async () => {
     const dir = await tempDir()
     const src = join(dir, 'tiny.jpg')
-    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } }).jpeg({ quality: 20 }).toFile(src)
+    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } })
+      .jpeg({ quality: 20 })
+      .toFile(src)
     const out = join(dir, 'out')
     const { mkdir } = await import('node:fs/promises')
     await mkdir(out)
@@ -128,7 +132,7 @@ describe('never writing over files that are already there', () => {
     expect(await readFile(other)).toEqual(MINE)
   })
 
-  it('replace: same name and format still takes the original\'s place', async () => {
+  it("replace: same name and format still takes the original's place", async () => {
     const dir = await tempDir()
     const src = join(dir, 'same.png')
     await png(src)

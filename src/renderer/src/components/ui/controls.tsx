@@ -37,12 +37,7 @@ export function Button({
   )
 }
 
-export function IconButton({
-  label,
-  className,
-  children,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+export function IconButton({ label, className, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <Tip label={label}>
       <button
@@ -92,8 +87,6 @@ export interface SegmentOption<T extends string> {
   disabled?: boolean
   hint?: string
 }
-
-
 
 /**
  * Arrow keys for a radio group, as screen readers and keyboard users expect:
@@ -194,12 +187,7 @@ export function Slider({
       aria-label={ariaLabel}
     >
       <RadixSlider.Track className="relative h-1 grow overflow-hidden rounded-full bg-press">
-        {band && (
-          <span
-            className="absolute inset-y-0 bg-ember-3"
-            style={{ left: `${pct(band[0])}%`, width: `${pct(band[1]) - pct(band[0])}%` }}
-          />
-        )}
+        {band && <span className="absolute inset-y-0 bg-ember-3" style={{ left: `${pct(band[0])}%`, width: `${pct(band[1]) - pct(band[0])}%` }} />}
         <RadixSlider.Range className="absolute h-full rounded-full bg-ember-2" />
       </RadixSlider.Track>
       <RadixSlider.Thumb className="block h-3.5 w-3.5 rounded-full bg-ink shadow-[0_1px_3px_rgba(0,0,0,0.5)] transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-ember" />
@@ -446,7 +434,10 @@ export function ProgressBar({ value, indeterminate, className }: { value: number
       {indeterminate ? (
         <div className="absolute inset-y-0 w-1/3 rounded-full bg-ember-2 motion-safe:[animation:sweep_1.2s_ease-in-out_infinite]" />
       ) : (
-        <div className="absolute inset-y-0 left-0 rounded-full bg-ember-2 transition-[width] duration-300" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-ember-2 transition-[width] duration-300"
+          style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+        />
       )}
     </div>
   )

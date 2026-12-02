@@ -184,7 +184,9 @@ function writeLicenceFiles() {
     (target === `mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}` && process.platform === 'darwin')
   let buildInfo = ''
   if (hostMatches) {
-    buildInfo = execFileSync(join(outDir, 'ffmpeg' + source.exe), ['-hide_banner', '-version']).toString().trim()
+    buildInfo = execFileSync(join(outDir, 'ffmpeg' + source.exe), ['-hide_banner', '-version'])
+      .toString()
+      .trim()
     console.log(buildInfo.split('\n')[0])
   }
   const text = [

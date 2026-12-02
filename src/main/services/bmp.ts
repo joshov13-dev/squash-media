@@ -182,13 +182,7 @@ export function decodeBmp(buf: Buffer): DecodedBmp {
   return finish(out, width, height, usesAlpha)
 }
 
-function decodeRle(
-  buf: Buffer,
-  offset: number,
-  height: number,
-  four: boolean,
-  setIndex: (x: number, y: number, i: number) => void,
-): void {
+function decodeRle(buf: Buffer, offset: number, height: number, four: boolean, setIndex: (x: number, y: number, i: number) => void): void {
   let x = 0
   let y = 0
   let p = offset

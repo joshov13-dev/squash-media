@@ -132,11 +132,7 @@ function NameTemplate() {
       <div className="flex flex-wrap gap-1">
         {NAME_TOKENS.map((t) => (
           <Tip key={t.token} label={t.label}>
-            <button
-              type="button"
-              onClick={() => insert(t.token)}
-              className="num h-6 rounded px-1.5 text-[12px] text-ink-3 hover:bg-hover hover:text-ink"
-            >
+            <button type="button" onClick={() => insert(t.token)} className="num h-6 rounded px-1.5 text-[12px] text-ink-3 hover:bg-hover hover:text-ink">
               {t.token}
             </button>
           </Tip>

@@ -217,17 +217,38 @@ export function ComparePane({
           onPointerDown={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
         >
-          <button type="button" className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', !zoomed && 'bg-hover text-ink')} onClick={() => { setZoom(null); setOffset({ x: 0, y: 0 }) }}>
+          <button
+            type="button"
+            className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', !zoomed && 'bg-hover text-ink')}
+            onClick={() => {
+              setZoom(null)
+              setOffset({ x: 0, y: 0 })
+            }}
+          >
             Fit
           </button>
-          <button type="button" className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', zoom === 1 && 'bg-hover text-ink')} onClick={() => zoomAt(1, box.w / 2, box.h / 2)}>
+          <button
+            type="button"
+            className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', zoom === 1 && 'bg-hover text-ink')}
+            onClick={() => zoomAt(1, box.w / 2, box.h / 2)}
+          >
             100%
           </button>
-          <button type="button" aria-label="Zoom out" className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink" onClick={() => zoomAt(scale / 1.5, box.w / 2, box.h / 2)}>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink"
+            onClick={() => zoomAt(scale / 1.5, box.w / 2, box.h / 2)}
+          >
             <Minus size={14} />
           </button>
           <span className="num w-12 text-center text-ink">{Math.round(scale * 100)}%</span>
-          <button type="button" aria-label="Zoom in" className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink" onClick={() => zoomAt(scale * 1.5, box.w / 2, box.h / 2)}>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink"
+            onClick={() => zoomAt(scale * 1.5, box.w / 2, box.h / 2)}
+          >
             <Plus size={14} />
           </button>
         </div>

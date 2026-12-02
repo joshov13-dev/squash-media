@@ -52,7 +52,10 @@ describe('MCP server', () => {
   beforeAll(async () => {
     process.env.SQUASHMEDIA_USER_DATA = await tempDir('sqm-mcp-home-')
     dir = await tempDir('sqm-mcp-')
-    for (const [name, colour] of [['one.png', '#2a6'], ['two.png', '#a26']]) {
+    for (const [name, colour] of [
+      ['one.png', '#2a6'],
+      ['two.png', '#a26'],
+    ]) {
       await sharp({ create: { width: 800, height: 600, channels: 3, background: colour } })
         .composite([{ input: Buffer.from('<svg width="800" height="600"><rect x="100" y="100" width="300" height="200" fill="#fff"/></svg>') }])
         .png()
@@ -67,12 +70,16 @@ describe('MCP server', () => {
   }
 
   it('introduces itself and lists well-formed tools', async () => {
-    const init = (await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } })) as { result: Record<string, unknown> }
+    const init = (await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } })) as {
+      result: Record<string, unknown>
+    }
     expect(init.result.protocolVersion).toBe('2024-11-05')
     expect(init.result.instructions).toBe(INSTRUCTIONS)
     expect(INSTRUCTIONS).toMatch(/discord/)
     expect(await server.handle({ jsonrpc: '2.0', method: 'notifications/initialized' })).toBeNull()
-    const list = (await server.handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' })) as { result: { tools: Array<{ name: string; inputSchema: { type: string } }> } }
+    const list = (await server.handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' })) as {
+      result: { tools: Array<{ name: string; inputSchema: { type: string } }> }
+    }
     expect(list.result.tools.map((t) => t.name)).toEqual(TOOLS.map((t) => t.name))
     for (const t of list.result.tools) expect(t.inputSchema.type).toBe('object')
     const unknown = (await server.handle({ jsonrpc: '2.0', id: 3, method: 'nope' })) as { error: { code: number } }

@@ -162,9 +162,7 @@ export class HistoryStore {
       const ids = new Set(this.dirty)
       const mine = new Map((this.runs ?? []).filter((r) => ids.has(r.id)).map((r) => [r.id, r]))
       const disk = await this.readDisk()
-      const merged = [...disk.filter((r) => !mine.has(r.id)), ...mine.values()]
-        .sort((a, b) => b.startedAt - a.startedAt)
-        .slice(0, MAX_RUNS)
+      const merged = [...disk.filter((r) => !mine.has(r.id)), ...mine.values()].sort((a, b) => b.startedAt - a.startedAt).slice(0, MAX_RUNS)
       await mkdir(dirname(file), { recursive: true })
       const temp = `${file}.${process.pid}.${++tempCounter}.tmp`
       try {

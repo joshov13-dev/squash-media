@@ -81,7 +81,8 @@ async function prepare(app, theme) {
 async function shot(app, name) {
   await sleep(400)
   let r
-  for (let tries = 0; tries < 3 && !r?.result?.data; tries++) r = await app.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }).catch(() => undefined)
+  for (let tries = 0; tries < 3 && !r?.result?.data; tries++)
+    r = await app.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }).catch(() => undefined)
   if (!r?.result?.data) throw new Error(`no screenshot for ${name}: ${JSON.stringify(r?.error ?? r)}`)
   writeFileSync(join(out, `${name}.png`), Buffer.from(r.result.data, 'base64'))
   console.log(`  ${name}.png`)
@@ -92,7 +93,9 @@ const escape = (app) => key(app, 'Escape', 'Escape', 27)
 const loaded = `document.querySelectorAll('[role=listitem]').length >= 7 && !document.body.innerText.includes('reading more')`
 
 const click = (app, text, selector = 'button') =>
-  app.evaluate(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)})); el?.click(); return !!el })()`)
+  app.evaluate(
+    `(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)})); el?.click(); return !!el })()`,
+  )
 
 async function waitFor(app, expression, ms = 60_000) {
   const end = Date.now() + ms
@@ -117,7 +120,10 @@ for (const theme of themes.filter((t) => t !== 'docs')) {
 
   app = await launch({ args: [freshSamples()] })
   await prepare(app, theme)
-  await waitFor(app, `document.querySelectorAll('[role=listitem]').length >= 8 || (document.querySelectorAll('[role=listitem]').length >= 7 && !document.body.innerText.includes('reading more'))`)
+  await waitFor(
+    app,
+    `document.querySelectorAll('[role=listitem]').length >= 8 || (document.querySelectorAll('[role=listitem]').length >= 7 && !document.body.innerText.includes('reading more'))`,
+  )
   await sleep(1500)
   await shot(app, `${theme}-ready`)
   await app.evaluate(`document.querySelectorAll('[role=listitem]')[3]?.click()`)
@@ -218,7 +224,10 @@ async function docs() {
   await click(app, 'Settings')
   await sleep(700)
   await shot(app, 'settings')
-  for (const [label, name] of [['Watch folders', 'watch-folders'], ['AI and command line', 'ai-apps']]) {
+  for (const [label, name] of [
+    ['Watch folders', 'watch-folders'],
+    ['AI and command line', 'ai-apps'],
+  ]) {
     await click(app, label)
     await sleep(700)
     await shot(app, name)
@@ -240,7 +249,8 @@ async function docs() {
   const body = Buffer.alloc(1_000_000, 1)
   const name = 'SquashMedia-Portable-9.9.9-x64.exe'
   const server = createServer((req, res) => {
-    if (req.url === '/latest/download/SHA256SUMS.txt') return res.end(`${createHash('sha256').update(body).digest('hex')}  ${name}
+    if (req.url === '/latest/download/SHA256SUMS.txt')
+      return res.end(`${createHash('sha256').update(body).digest('hex')}  ${name}
 `)
     res.writeHead(404)
     res.end()

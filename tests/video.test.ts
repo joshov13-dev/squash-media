@@ -121,7 +121,10 @@ describe('planning', () => {
   })
 
   it('falls back to the CPU when a GPU encoder is missing', () => {
-    expect(resolveEncoder(cfg({ encoderMode: 'nvenc' }), { encoderSupport: { ...allGpus.encoderSupport, h264: ['cpu'] } })).toMatchObject({ mode: 'cpu', name: 'libx264' })
+    expect(resolveEncoder(cfg({ encoderMode: 'nvenc' }), { encoderSupport: { ...allGpus.encoderSupport, h264: ['cpu'] } })).toMatchObject({
+      mode: 'cpu',
+      name: 'libx264',
+    })
     expect(resolveEncoder(cfg({ codec: 'vp9', encoderMode: 'nvenc' }), allGpus).name).toBe('libvpx-vp9')
     expect(resolveEncoder(cfg({ codec: 'av1', encoderMode: 'amf' }), allGpus).name).toBe('av1_amf')
   })
@@ -137,11 +140,7 @@ describe('planning', () => {
 
   it('retries graphics card jobs without GPU decoding, then on the CPU', () => {
     const gpu = { mode: 'nvenc' as const, name: 'h264_nvenc' }
-    expect(planAttempts(gpu, cfg(), true).map((a) => `${a.encoder.name}${a.hwDecode ? '+hw' : ''}`)).toEqual([
-      'h264_nvenc+hw',
-      'h264_nvenc',
-      'libx264',
-    ])
+    expect(planAttempts(gpu, cfg(), true).map((a) => `${a.encoder.name}${a.hwDecode ? '+hw' : ''}`)).toEqual(['h264_nvenc+hw', 'h264_nvenc', 'libx264'])
     expect(planAttempts(gpu, cfg(), false)).toHaveLength(2)
     expect(planAttempts({ mode: 'cpu', name: 'libx264' }, cfg(), true)).toEqual([{ encoder: { mode: 'cpu', name: 'libx264' }, hwDecode: false }])
   })
@@ -312,7 +311,21 @@ describe('real encodes', async () => {
     const { ffmpeg, ffprobe } = getBinaryPaths()
     const phone = join(dir, 'phone.mov')
     const tags = ['location=+51.5074-000.1278/', 'com.apple.quicktime.location.ISO6709=+51.5074-000.1278+010.000/', 'creation_time=2024-05-01T10:00:00Z']
-    const made = await runProcess(ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x240:d=1', '-c:v', 'libx264', '-movflags', 'use_metadata_tags', ...tags.flatMap((t) => ['-metadata', t]), phone])
+    const made = await runProcess(ffmpeg, [
+      '-y',
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=s=320x240:d=1',
+      '-c:v',
+      'libx264',
+      '-movflags',
+      'use_metadata_tags',
+      ...tags.flatMap((t) => ['-metadata', t]),
+      phone,
+    ])
     expect(made.code).toBe(0)
     const phoneInfo = await probeVideo(phone)
     const tagsOf = async (p: string): Promise<string> =>
@@ -426,10 +439,7 @@ describe('real encodes', async () => {
   })
 
   it.skipIf(!ok)('builds a preview clip with before/after frames', async () => {
-    const r = await generateVideoPreview(
-      { filePath: source, info: sourceInfo, config: cfg({ crf: 28, preset: 'ultrafast' }) },
-      null,
-    )
+    const r = await generateVideoPreview({ filePath: source, info: sourceInfo, config: cfg({ crf: 28, preset: 'ultrafast' }) }, null)
     expect(r.before.byteLength).toBeGreaterThan(1000)
     expect(r.after.byteLength).toBeGreaterThan(1000)
     expect(r.encodeFps).toBeGreaterThan(0)

@@ -6,9 +6,7 @@ const node = process.execPath
 describe('runProcess', () => {
   it('kills a program that stops printing anything', async () => {
     const started = Date.now()
-    await expect(
-      runProcess(node, ['-e', 'process.stdout.write("x"); setTimeout(() => {}, 60000)'], { stallMs: 400 }),
-    ).rejects.toBeInstanceOf(StallError)
+    await expect(runProcess(node, ['-e', 'process.stdout.write("x"); setTimeout(() => {}, 60000)'], { stallMs: 400 })).rejects.toBeInstanceOf(StallError)
     expect(Date.now() - started).toBeLessThan(10_000)
   })
 

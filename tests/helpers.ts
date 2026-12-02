@@ -134,16 +134,33 @@ export function makeTestExif(orientation: number, make: string): Buffer {
   return Buffer.concat([header, ifd, makeBytes])
 }
 
-export async function makeTestHeic(
-  path: string,
-  opts: { width?: number; height?: number; exif?: Buffer; rotateQuarterTurns?: number } = {},
-): Promise<void> {
+export async function makeTestHeic(path: string, opts: { width?: number; height?: number; exif?: Buffer; rotateQuarterTurns?: number } = {}): Promise<void> {
   const { width = 320, height = 240, exif, rotateQuarterTurns = 0 } = opts
   const { ffmpeg } = getBinaryPaths()
   const mp4 = `${path}.mp4`
   const { code, stderr } = await runProcess(
     ffmpeg,
-    ['-hide_banner', '-y', '-v', 'error', '-f', 'lavfi', '-i', `testsrc2=s=${width}x${height}:d=1`, '-frames:v', '1', '-c:v', 'libx265', '-x265-params', 'log-level=none', '-pix_fmt', 'yuv420p', '-tag:v', 'hvc1', mp4],
+    [
+      '-hide_banner',
+      '-y',
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      `testsrc2=s=${width}x${height}:d=1`,
+      '-frames:v',
+      '1',
+      '-c:v',
+      'libx265',
+      '-x265-params',
+      'log-level=none',
+      '-pix_fmt',
+      'yuv420p',
+      '-tag:v',
+      'hvc1',
+      mp4,
+    ],
     { timeoutMs: 60_000 },
   )
   if (code !== 0) throw new Error(stderr)
