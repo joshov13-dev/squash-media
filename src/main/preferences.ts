@@ -3,6 +3,7 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import { dirname } from 'node:path'
 import { DEFAULT_PREFERENCES } from '@shared/presets'
+import { isPlainVersion } from './updateCore'
 import type { AppPreferences } from '@shared/types'
 
 let current: AppPreferences = { ...DEFAULT_PREFERENCES }
@@ -19,6 +20,7 @@ function clamp(p: AppPreferences): AppPreferences {
     videosAtOnce: Math.max(1, Math.min(4, Math.round(p.videosAtOnce) || 1)),
     photosAtOnce: Math.max(0, Math.min(16, Math.round(p.photosAtOnce) || 0)),
     watchFolders: Array.isArray(p.watchFolders) ? p.watchFolders : [],
+    skippedVersion: isPlainVersion(p.skippedVersion) ? p.skippedVersion : undefined,
   }
 }
 

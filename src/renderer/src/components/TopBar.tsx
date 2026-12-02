@@ -1,13 +1,11 @@
-import { FolderPlus, Plus, RotateCw } from 'lucide-react'
+import { FolderPlus, Plus } from 'lucide-react'
 import { api } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/cn'
-import { useQueue, useRunState } from '@renderer/store/queueStore'
-import { useSystem } from '@renderer/store/systemStore'
+import { useQueue } from '@renderer/store/queueStore'
 import { HelpPopover } from './HelpPopover'
 import { HistoryDialog } from './HistoryDialog'
 import { Logo } from './Logo'
 import { SettingsDialog } from './settings-window/SettingsDialog'
-import { Tip } from './ui/controls'
 
 const SHELL_BUTTON =
   'no-drag inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 font-medium text-on-shell transition-colors hover:bg-white/12 active:bg-white/20'
@@ -15,8 +13,6 @@ const SHELL_BUTTON =
 /** The grocer-green bar: add files on the left, everything else on the right. */
 export function TopBar() {
   const addPaths = useQueue((s) => s.addPaths)
-  const update = useSystem((s) => s.update)
-  const { running } = useRunState()
   const isMac = api.platform === 'darwin'
 
   const addFiles = async (): Promise<void> => {
@@ -40,13 +36,6 @@ export function TopBar() {
         <FolderPlus size={15} strokeWidth={1.75} /> Add folder
       </button>
       <div className="flex-1" />
-      {update?.state === 'ready' && !running && (
-        <Tip label={`Version ${update.version} is ready. Restart to start using it.`}>
-          <button type="button" onClick={() => void api.installUpdate()} className={cn(SHELL_BUTTON, 'bg-white text-shell hover:bg-white/90')}>
-            <RotateCw size={14} /> Restart to update
-          </button>
-        </Tip>
-      )}
       <HistoryDialog />
       <SettingsDialog />
       <HelpPopover />

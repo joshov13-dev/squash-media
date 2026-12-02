@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { JobUpdate } from '@shared/types'
 import { api } from './lib/api'
 import { PowerCountdown } from './components/PowerCountdown'
+import { UpdateBanner } from './components/UpdateBanner'
 import { TopBar } from './components/TopBar'
 import { StatusBar } from './components/hardware/StatusBar'
 import { ActionPanel } from './components/ActionPanel'
@@ -157,6 +158,7 @@ export function App() {
     <Tooltip.Provider delayDuration={350} skipDelayDuration={200}>
       <div className="flex h-full flex-col">
         <TopBar />
+        <UpdateBanner />
         <div className="flex min-h-0 flex-1 bg-ground">
           {empty ? (
             <DropZone />
