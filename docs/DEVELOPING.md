@@ -34,6 +34,8 @@ npm run fetch:ffmpeg -- linux   # or the command for your platform
 npm run dev                     # opens the app and reloads when you save
 npm test                        # engine, queue, CLI, MCP and ETA tests, including real encodes
 npm run typecheck
+npm run check                   # typecheck + lint (Biome) + tests
+npm run fix                     # format and apply safe lint fixes
 ```
 
 The video and HEIC tests need FFmpeg and are skipped without it (the summary counts them as skipped). Set `SQUASHMEDIA_REQUIRE_FFMPEG=1` to make a missing FFmpeg fail the run instead, as CI does. A few tests only run on some systems: the Linux Trash tests on Linux, and the broken-FFmpeg test everywhere but Windows.

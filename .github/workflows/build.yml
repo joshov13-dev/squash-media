@@ -27,6 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run fetch:ffmpeg -- linux
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
         env:
           # Fail rather than quietly skip the video and HEIC tests.

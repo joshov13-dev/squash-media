@@ -17,7 +17,7 @@
     "start": "electron-vite preview",
     "build": "electron-vite build && node scripts/third-party-licenses.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "lint": "biome ci --reporter=summary",
+    "lint": "biome ci --error-on-warnings",
     "fix": "biome check --write",
     "check": "npm run typecheck && npm run lint && vitest run",
     "test": "vitest run",
