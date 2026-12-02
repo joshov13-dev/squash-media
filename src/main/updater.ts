@@ -122,6 +122,8 @@ export class Updater {
    * in its folder (portable).
    */
   async install(): Promise<void> {
+    // A second click while the file is on its way does nothing.
+    if (this.state.state === 'downloading' || this.state.state === 'checking') return
     if (this.state.state === 'ready' && this.autoUpdater) {
       if (headless) return
       // isSilent=false shows the installer's progress; forceRunAfter reopens the app.
@@ -192,7 +194,8 @@ export class Updater {
     } catch (e) {
       if (this.download.signal.aborted && this.state.state !== 'downloading') return
       if (this.download.signal.aborted) return this.set({ state: 'available', percent: undefined })
-      this.set({ state: 'error', error: friendly(e) })
+      // Keep the offer up with the reason, so the person can try again.
+      this.set({ state: 'available', percent: undefined, error: friendly(e) })
     } finally {
       this.download = null
     }
@@ -208,14 +211,15 @@ export class Updater {
     if (!autoUpdater) throw new Error('electron-updater did not load')
     // Download only once we know the person has not skipped this version.
     autoUpdater.autoDownload = false
-    autoUpdater.autoInstallOnAppQuit = true
+    // Automated runs never start an installer when they close.
+    autoUpdater.autoInstallOnAppQuit = !headless
     autoUpdater.logger = null
     autoUpdater.on('update-available', (info) => {
       if (!shouldOffer(info.version, app.getVersion(), getPreferences().skippedVersion, this.manual)) {
         this.set({ state: 'none', version: info.version })
         return
       }
-      autoUpdater.autoInstallOnAppQuit = true
+      autoUpdater.autoInstallOnAppQuit = !headless
       this.set({ state: 'downloading', version: info.version, percent: 0, notes: plainNotes(info.releaseNotes) })
       autoUpdater.downloadUpdate().catch((e: unknown) => this.set({ state: 'error', error: friendly(e) }))
     })
@@ -266,6 +270,7 @@ function friendly(e: unknown): string {
   if (/checksum/i.test(text)) return text
   if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|TimeoutError|aborted due to timeout|net::ERR_|getaddrinfo/i.test(text)) return 'Could not reach GitHub. Check the internet connection.'
   if (/rate limit|403/i.test(text)) return 'GitHub is busy. SquashMedia will try again later.'
+  if (/answered 404/i.test(text)) return 'The new version is not ready to download yet. Try again later.'
   if (/ENOSPC/i.test(text)) return 'There is not enough free space in the Downloads folder.'
   return text.split('\n')[0].slice(0, 200)
 }

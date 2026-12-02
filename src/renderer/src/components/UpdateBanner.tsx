@@ -28,7 +28,7 @@ export function UpdateBanner() {
     text = `Version ${u.version} is out.`
     action = (
       <Button variant="primary" size="sm" onClick={() => void api.installUpdate()}>
-        <ArrowDownToLine size={13} /> Download
+        <ArrowDownToLine size={13} /> {u.error ? 'Try again' : 'Download'}
       </Button>
     )
   } else if (u.state === 'downloading') {
@@ -60,6 +60,7 @@ export function UpdateBanner() {
         <p className="min-w-0 truncate text-ink">
           {text}
           {!u.selfUpdate && u.state === 'ready' && portable && <span className="text-ink-3"> Close SquashMedia and run the new copy.</span>}
+          {u.state === 'available' && u.error && <span className="text-brick"> {u.error}</span>}
         </p>
         {u.state === 'downloading' && (
           <div className="flex w-40 items-center gap-2">
