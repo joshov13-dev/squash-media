@@ -24,7 +24,9 @@ coverage/
 .env
 .env.*
 !.env.example
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db
