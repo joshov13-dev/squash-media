@@ -167,7 +167,7 @@ async function findWindows(original: TrashedOriginal, roots?: string[]): Promise
       if (!name.startsWith('$I')) continue
       const info = await recycleInfoAt(join(bin, name))
       if (!info || !sameWinPath(info.path, original.path)) continue
-      const data = join(bin, '$R' + name.slice(2))
+      const data = join(bin, `$R${name.slice(2)}`)
       if (!existsSync(data)) continue
       // The newest match is the one this run sent there.
       if (!best || info.deletedAt > best.deletedAt) best = { hit: { location: data, cleanup: [join(bin, name)] }, deletedAt: info.deletedAt }

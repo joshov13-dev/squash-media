@@ -22,8 +22,7 @@ export class ProgressParser {
 
   push(chunk: string): void {
     this.buffer += chunk
-    let newline: number
-    while ((newline = this.buffer.indexOf('\n')) >= 0) {
+    for (let newline = this.buffer.indexOf('\n'); newline >= 0; newline = this.buffer.indexOf('\n')) {
       const line = this.buffer.slice(0, newline).trim()
       this.buffer = this.buffer.slice(newline + 1)
       const eq = line.indexOf('=')

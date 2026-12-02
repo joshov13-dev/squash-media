@@ -141,7 +141,7 @@ export const useQueue = create<QueueState>()((set, get) => ({
     const { jobs, selectedId } = get()
     if (!jobs.length) return
     const i = jobs.findIndex((j) => j.id === selectedId)
-    const next = Math.max(0, Math.min(jobs.length - 1, (i < 0 ? 0 : i) + delta))
+    const next = Math.max(0, Math.min(jobs.length - 1, Math.max(i, 0) + delta))
     set({ selectedId: jobs[next].id })
   },
 

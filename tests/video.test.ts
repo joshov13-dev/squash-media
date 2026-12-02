@@ -56,7 +56,7 @@ function args(patch: Partial<BuildArgsInput> & { config?: VideoJobConfig } = {})
   })
 }
 
-const after = (list: string[], flag: string): string | undefined => {
+const flagValue = (list: string[], flag: string): string | undefined => {
   const i = list.indexOf(flag)
   return i >= 0 ? list[i + 1] : undefined
 }
@@ -157,68 +157,68 @@ describe('planning', () => {
 describe('buildVideoArgs', () => {
   it('builds a CRF x264 encode with scaling and a frame rate cap', () => {
     const a = args({ config: cfg({ scale: '1080p', fpsLimit: 30, crf: 20 }) })
-    expect(after(a, '-c:v')).toBe('libx264')
-    expect(after(a, '-crf')).toBe('20')
-    expect(after(a, '-vf')).toBe('fps=30,scale=1920:1080:flags=lanczos')
-    expect(after(a, '-pix_fmt')).toBe('yuv420p')
-    expect(after(a, '-movflags')).toBe('+faststart+use_metadata_tags')
+    expect(flagValue(a, '-c:v')).toBe('libx264')
+    expect(flagValue(a, '-crf')).toBe('20')
+    expect(flagValue(a, '-vf')).toBe('fps=30,scale=1920:1080:flags=lanczos')
+    expect(flagValue(a, '-pix_fmt')).toBe('yuv420p')
+    expect(flagValue(a, '-movflags')).toBe('+faststart+use_metadata_tags')
     expect(a.at(-1)).toBe('/out.mp4')
-    expect(after(a, '-progress')).toBe('pipe:1')
+    expect(flagValue(a, '-progress')).toBe('pipe:1')
   })
 
   it('keeps 10-bit for HEVC and tags it for Apple players', () => {
     const a = args({ config: cfg({ codec: 'hevc' }) })
-    expect(after(a, '-pix_fmt')).toBe('yuv420p10le')
-    expect(after(a, '-tag:v')).toBe('hvc1')
-    expect(after(a, '-x265-params')).toBe('log-level=error')
+    expect(flagValue(a, '-pix_fmt')).toBe('yuv420p10le')
+    expect(flagValue(a, '-tag:v')).toBe('hvc1')
+    expect(flagValue(a, '-x265-params')).toBe('log-level=error')
   })
 
   it('writes relative two-pass stats for x265', () => {
     const config = cfg({ codec: 'hevc', rateControl: 'targetSize' })
     const pass1 = args({ config, pass: 1, output: null, videoBitrateKbps: 2500, passLogFile: 'ffpass' })
-    expect(after(pass1, '-x265-params')).toBe('log-level=error:pass=1:stats=ffpass.log')
+    expect(flagValue(pass1, '-x265-params')).toBe('log-level=error:pass=1:stats=ffpass.log')
     expect(pass1).toContain('-an')
     expect(pass1.slice(-3)).toEqual(['-f', 'null', '-'])
     expect(pass1).not.toContain('-map_metadata')
     const pass2 = args({ config, pass: 2, videoBitrateKbps: 2500, passLogFile: 'ffpass' })
-    expect(after(pass2, '-b:v')).toBe('2500k')
-    expect(after(pass2, '-c:a')).toBe('aac')
+    expect(flagValue(pass2, '-b:v')).toBe('2500k')
+    expect(flagValue(pass2, '-c:a')).toBe('aac')
   })
 
   it('uses -pass for x264 and VP9', () => {
     const x264 = args({ config: cfg({ rateControl: 'bitrate' }), pass: 1, output: null, videoBitrateKbps: 3000 })
-    expect(after(x264, '-pass')).toBe('1')
-    expect(after(x264, '-passlogfile')).toBe('ffpass')
+    expect(flagValue(x264, '-pass')).toBe('1')
+    expect(flagValue(x264, '-passlogfile')).toBe('ffpass')
     const vp9 = args({ config: cfg({ container: 'webm', codec: 'vp9', audioCodec: 'opus' }) })
-    expect(after(vp9, '-b:v')).toBe('0')
-    expect(after(vp9, '-row-mt')).toBe('1')
-    expect(after(vp9, '-f')).toBe('webm')
+    expect(flagValue(vp9, '-b:v')).toBe('0')
+    expect(flagValue(vp9, '-row-mt')).toBe('1')
+    expect(flagValue(vp9, '-f')).toBe('webm')
   })
 
   it('maps NVENC, QSV and AMF quality controls', () => {
     const nv = args({ config: cfg({ codec: 'hevc', encoderMode: 'nvenc', preset: 'slow', crf: 28 }), encoder: { mode: 'nvenc', name: 'hevc_nvenc' } })
-    expect(after(nv, '-preset')).toBe('p7')
-    expect(after(nv, '-cq')).toBe('28')
-    expect(after(nv, '-pix_fmt')).toBe('p010le')
+    expect(flagValue(nv, '-preset')).toBe('p7')
+    expect(flagValue(nv, '-cq')).toBe('28')
+    expect(flagValue(nv, '-pix_fmt')).toBe('p010le')
 
     const nvTarget = args({ config: cfg({ encoderMode: 'nvenc' }), encoder: { mode: 'nvenc', name: 'h264_nvenc' }, videoBitrateKbps: 4000 })
-    expect(after(nvTarget, '-multipass')).toBe('fullres')
-    expect(after(nvTarget, '-maxrate')).toBe('5200k')
-    expect(after(nvTarget, '-pix_fmt')).toBe('nv12')
+    expect(flagValue(nvTarget, '-multipass')).toBe('fullres')
+    expect(flagValue(nvTarget, '-maxrate')).toBe('5200k')
+    expect(flagValue(nvTarget, '-pix_fmt')).toBe('nv12')
 
     const qsv = args({ config: cfg({ codec: 'av1', encoderMode: 'qsv', crf: 63 }), encoder: { mode: 'qsv', name: 'av1_qsv' } })
-    expect(after(qsv, '-global_quality')).toBe('51')
+    expect(flagValue(qsv, '-global_quality')).toBe('51')
 
     const amf = args({ config: cfg({ codec: 'av1', encoderMode: 'amf', crf: 30 }), encoder: { mode: 'amf', name: 'av1_amf' } })
-    expect(after(amf, '-rc')).toBe('cqp')
-    expect(after(amf, '-qp_i')).toBe('120')
+    expect(flagValue(amf, '-rc')).toBe('cqp')
+    expect(flagValue(amf, '-qp_i')).toBe('120')
   })
 
   it('handles surround audio for Opus and downmixing', () => {
     const opus = args({ config: cfg({ container: 'mkv', codec: 'av1', audioCodec: 'opus' }) })
-    expect(after(opus, '-mapping_family')).toBe('1')
+    expect(flagValue(opus, '-mapping_family')).toBe('1')
     const stereo = args({ config: cfg({ downmixStereo: true }) })
-    expect(after(stereo, '-ac')).toBe('2')
+    expect(flagValue(stereo, '-ac')).toBe('2')
     const none = args({ config: cfg({ audioCodec: 'none' }) })
     expect(none).toContain('-an')
   })
@@ -232,8 +232,8 @@ describe('buildVideoArgs', () => {
 
   it('trims jobs and sizes the bitrate for the trimmed length', () => {
     const a = args({ config: cfg({ trimStart: 30, trimEnd: 45 }) })
-    expect(after(a, '-ss')).toBe('30.000')
-    expect(after(a, '-t')).toBe('15.000')
+    expect(flagValue(a, '-ss')).toBe('30.000')
+    expect(flagValue(a, '-t')).toBe('15.000')
     expect(a.indexOf('-ss')).toBeLessThan(a.indexOf('-i'))
     const full = computeTargetBitrate(120, 10 * MB, 128, 1)
     const clip = computeTargetBitrate(trimWindow(info, { trimStart: 30, trimEnd: 45 }).duration, 10 * MB, 128, 1)
@@ -242,7 +242,7 @@ describe('buildVideoArgs', () => {
 
   it('asks FFmpeg to decode on the graphics card when told to', () => {
     const a = args({ hwDecode: true, config: cfg({ trimStart: 5 }) })
-    expect(after(a, '-hwaccel')).toBe('auto')
+    expect(flagValue(a, '-hwaccel')).toBe('auto')
     expect(a.indexOf('-hwaccel')).toBeLessThan(a.indexOf('-i'))
     expect(args()).not.toContain('-hwaccel')
   })
@@ -250,8 +250,8 @@ describe('buildVideoArgs', () => {
   it('adds seek and duration for preview clips', () => {
     const a = args({ seekSeconds: 48, durationSeconds: 4 })
     expect(a.indexOf('-ss')).toBeLessThan(a.indexOf('-i'))
-    expect(after(a, '-ss')).toBe('48.000')
-    expect(after(a, '-t')).toBe('4.000')
+    expect(flagValue(a, '-ss')).toBe('48.000')
+    expect(flagValue(a, '-t')).toBe('4.000')
   })
 })
 
@@ -458,19 +458,19 @@ describe('Apple VideoToolbox', () => {
     const encoder = resolveEncoder(config, mac)
     expect(encoder).toMatchObject({ mode: 'videotoolbox', name: 'hevc_videotoolbox' })
     const list = args({ config, encoder })
-    expect(after(list, '-c:v')).toBe('hevc_videotoolbox')
-    const q = Number(after(list, '-q:v'))
+    expect(flagValue(list, '-c:v')).toBe('hevc_videotoolbox')
+    const q = Number(flagValue(list, '-q:v'))
     expect(q).toBeGreaterThan(40)
     expect(q).toBeLessThan(70)
     expect(list).toContain('-allow_sw')
     // Better quality asks for a higher number.
-    expect(Number(after(args({ config: cfg({ codec: 'hevc', crf: 18 }), encoder }), '-q:v'))).toBeGreaterThan(q)
+    expect(Number(flagValue(args({ config: cfg({ codec: 'hevc', crf: 18 }), encoder }), '-q:v'))).toBeGreaterThan(q)
   })
 
   it('uses a bitrate for target sizes and never handles AV1', () => {
     const config = cfg({ rateControl: 'bitrate', targetBitrateKbps: 3000 })
     const list = args({ config, encoder: resolveEncoder(config, mac), videoBitrateKbps: 3000 })
-    expect(after(list, '-b:v')).toBe('3000k')
+    expect(flagValue(list, '-b:v')).toBe('3000k')
     expect(resolveEncoder(cfg({ codec: 'av1' }), mac).mode).toBe('cpu')
   })
 })

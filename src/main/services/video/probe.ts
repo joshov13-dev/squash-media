@@ -45,7 +45,7 @@ export function num(value: string | number | undefined): number | null {
 export function parseProbe(json: ProbeJson): VideoInfo {
   const streams = json.streams ?? []
   const video = streams.find((s) => s.codec_type === 'video' && !s.disposition?.attached_pic)
-  if (!video || !video.width || !video.height) throw new Error('No video stream found')
+  if (!video?.width || !video.height) throw new Error('No video stream found')
   const audio = streams.filter((s) => s.codec_type === 'audio')
   const subs = streams.filter((s) => s.codec_type === 'subtitle')
 

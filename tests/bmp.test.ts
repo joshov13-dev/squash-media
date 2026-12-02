@@ -22,7 +22,7 @@ function buildBmp(opts: {
   } else {
     pixels = Buffer.alloc(stride * height)
     const ordered = topDown ? opts.rows : [...opts.rows].reverse()
-    ordered.forEach((row, y) => Buffer.from(row).copy(pixels, y * stride))
+    for (const [y, row] of ordered.entries()) Buffer.from(row).copy(pixels, y * stride)
   }
   const paletteBuf = Buffer.alloc(palette.length * 4)
   palette.forEach(([r, g, b], i) => {

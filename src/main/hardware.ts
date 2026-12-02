@@ -31,7 +31,7 @@ export function detectVendor(vendor: string, model: string): GpuVendor {
 export function computePerformanceScore(logicalCores: number, boostGHz: number): number {
   const threads = Math.max(1, logicalCores)
   const ghz = boostGHz > 0.5 ? boostGHz : 3
-  const score = Math.pow(threads / 8, 0.85) * (ghz / 4)
+  const score = (threads / 8) ** 0.85 * (ghz / 4)
   return Math.round(Math.max(0.1, score) * 100) / 100
 }
 

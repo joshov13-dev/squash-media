@@ -42,6 +42,7 @@ function SavePreset({ onSave }: { onSave: (name: string) => void }) {
             </label>
             <input
               id="preset-name"
+              // biome-ignore lint/a11y/noAutofocus: the dialog opens to name a preset, so focus goes straight to the box
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}

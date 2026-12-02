@@ -184,7 +184,7 @@ function writeLicenceFiles() {
     (target === `mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}` && process.platform === 'darwin')
   let buildInfo = ''
   if (hostMatches) {
-    buildInfo = execFileSync(join(outDir, 'ffmpeg' + source.exe), ['-hide_banner', '-version'])
+    buildInfo = execFileSync(join(outDir, `ffmpeg${source.exe}`), ['-hide_banner', '-version'])
       .toString()
       .trim()
     console.log(buildInfo.split('\n')[0])
@@ -240,7 +240,7 @@ try {
       if (!source.exe) chmodSync(dest, 0o755)
     }
     if (source.libraries) {
-      const binDir = dirname(find(unpacked, 'ffmpeg' + source.exe))
+      const binDir = dirname(find(unpacked, `ffmpeg${source.exe}`))
       for (const entry of readdirSync(binDir)) {
         if (source.libraries.test(entry)) copyFileSync(join(binDir, entry), join(outDir, entry))
       }

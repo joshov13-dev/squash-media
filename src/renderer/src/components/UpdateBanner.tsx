@@ -55,6 +55,7 @@ export function UpdateBanner() {
   }
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit
     <div role="region" aria-label="Update" className="shrink-0 border-b border-line bg-panel">
       <div className="flex h-11 items-center gap-3 px-4 text-[13px]">
         <p className="min-w-0 truncate text-ink">

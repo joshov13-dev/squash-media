@@ -98,7 +98,7 @@ export function onRadioKeys(e: React.KeyboardEvent<HTMLElement>): void {
   if (!step) return
   const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')]
   if (!radios.length) return
-  const at = radios.findIndex((r) => r === document.activeElement)
+  const at = radios.indexOf(document.activeElement as HTMLButtonElement)
   const next = radios[(at + step + radios.length) % radios.length]
   e.preventDefault()
   e.stopPropagation()
@@ -121,6 +121,8 @@ export function Segmented<T extends string>({
       {options.map((o) => {
         const active = o.value === value
         const button = (
+          // biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit
+          // biome-ignore lint/correctness/useJsxKeyInIterable: false positive: the key is on the wrapper returned below
           <button
             type="button"
             role="radio"
@@ -138,6 +140,7 @@ export function Segmented<T extends string>({
         )
         // Every option sits in an equal-width cell; the cell also lets
         // tooltips work on disabled buttons.
+        // biome-ignore lint/correctness/useJsxKeyInIterable: false positive: the key is on the wrapper returned below
         const cell = <span className="flex min-w-0 flex-1">{button}</span>
         return o.hint ? (
           <Tip key={o.value} label={o.hint}>
@@ -251,6 +254,7 @@ export function Toggle({
   disabled?: boolean
 }) {
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the label wraps the switch passed in as a child
     <label className={cn('flex cursor-pointer items-start justify-between gap-3 py-1', disabled && 'cursor-not-allowed opacity-40')}>
       <span className="min-w-0">
         <span className="block text-ink">{label}</span>

@@ -115,6 +115,7 @@ export function ImagePreview({ job }: { job: MediaJob & { info: ImageInfo } }) {
   const config = effectiveImageConfig(job, shared)
   const hasResult = (job.status === 'completed' || job.status === 'skipped') && !!job.outputPath
   const [view, setView] = useState<'live' | 'saved'>(hasResult ? 'saved' : 'live')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again on purpose when the file or dialog changes
   useEffect(() => setView(hasResult ? 'saved' : 'live'), [job.id, hasResult])
   const resultPath = view === 'saved' && hasResult ? job.outputPath : undefined
   const original = useOriginal(job.filePath)

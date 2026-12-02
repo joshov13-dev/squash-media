@@ -140,7 +140,10 @@ export async function downloadVerified(o: DownloadOptions): Promise<string> {
         hash.update(chunk)
         got += chunk.length
         const pct = total ? Math.min(99, Math.floor((got / total) * 100)) : 0
-        if (pct !== last) o.onProgress?.((last = pct))
+        if (pct !== last) {
+          last = pct
+          o.onProgress?.(pct)
+        }
         done(null, chunk)
       },
     })

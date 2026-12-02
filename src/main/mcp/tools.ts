@@ -466,7 +466,7 @@ export const TOOLS: Tool[] = [
     run: async (args, engine) => {
       const runId = String(args.run_id)
       const only = Array.isArray(args.file_paths) ? (args.file_paths as string[]).map((p) => p.toLowerCase()) : null
-      let results
+      let results: Awaited<ReturnType<typeof engine.history.undoRun>>
       if (!only) {
         results = await engine.history.undoRun(runId)
       } else {

@@ -64,6 +64,7 @@ export function ActionPanel() {
               const active = goal.id === goalId
               return (
                 <Tip key={goal.id} label={goalDescription(goal, kinds)}>
+                  {/** biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit */}
                   <button
                     type="button"
                     role="radio"

@@ -79,7 +79,7 @@ export async function decodeHeic(filePath: string, data: Buffer, expected: { wid
     input = temp
   }
   try {
-    let result
+    let result: Awaited<ReturnType<typeof runProcess>>
     try {
       result = await runProcess(
         ffmpeg,

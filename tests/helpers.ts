@@ -117,7 +117,7 @@ function findBox(buf: Buffer, path: string[], start = 0, end = buf.length): Buff
 
 /** Little-endian TIFF with an Orientation tag and a Make string, for EXIF tests. */
 export function makeTestExif(orientation: number, make: string): Buffer {
-  const makeBytes = Buffer.from(make + '\0', 'latin1')
+  const makeBytes = Buffer.from(`${make}\0`, 'latin1')
   const ifd = Buffer.alloc(2 + 2 * 12 + 4)
   ifd.writeUInt16LE(2, 0)
   // 0x010F Make, ASCII, stored after the IFD.

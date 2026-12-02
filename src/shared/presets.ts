@@ -188,7 +188,7 @@ export const VIDEO_PRESETS: Preset<VideoJobConfig>[] = [
   },
 ].map((p) => ({ ...p, builtIn: true }))
 
-const fit = (px: number): ImageJobConfig['resize'] => ({ ...DEFAULT_IMAGE_CONFIG.resize, mode: 'fit', maxWidth: px, maxHeight: px })
+const fitInside = (px: number): ImageJobConfig['resize'] => ({ ...DEFAULT_IMAGE_CONFIG.resize, mode: 'fit', maxWidth: px, maxHeight: px })
 
 export const GOALS: Goal[] = [
   {
@@ -225,7 +225,7 @@ export const GOALS: Goal[] = [
     photos: 'Saves photos as WebP, at most 2560 px on the longest side. Sharp on any phone or website, and much smaller.',
     videos: 'Makes 1080p videos that play on any phone or browser.',
     simple: true,
-    image: img({ format: 'webp', quality: 78, resize: fit(2560) }),
+    image: img({ format: 'webp', quality: 78, resize: fitInside(2560) }),
     video: vid({ scale: '1080p', fpsLimit: 30, crf: 23, audioBitrateKbps: 128 }),
     imagePresetId: 'img-web-webp',
   },

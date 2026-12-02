@@ -124,10 +124,16 @@ describe('VideoEtaTracker', () => {
     const start = 1_000_000
     t.startPass(1, start)
     let frame = 0
-    for (let s = 1; s <= 30; s++) t.update((frame += 100), start + s * 1000)
+    for (let s = 1; s <= 30; s++) {
+      frame += 100
+      t.update(frame, start + s * 1000)
+    }
     // Thermal throttle: speed halves for 5 seconds.
     let snap = t.update(frame, start + 30_000)
-    for (let s = 31; s <= 36; s++) snap = t.update((frame += 50), start + s * 1000)
+    for (let s = 31; s <= 36; s++) {
+      frame += 50
+      snap = t.update(frame, start + s * 1000)
+    }
     // Overall average is still ~91 fps, but the estimate should lean towards 50.
     expect(snap.fps).toBeLessThan(75)
     expect(snap.fps).toBeGreaterThan(50)

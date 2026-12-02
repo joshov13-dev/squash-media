@@ -80,6 +80,7 @@ export class Engine {
   private listeners = new Set<(u: JobUpdate) => void>()
 
   constructor(private readonly origin: RunOrigin) {
+    // biome-ignore lint/correctness/useHookAtTopLevel: not a React hook, just named use…
     usePreferencesFile(userDataFile('preferences.json'))
     applyOwnPriority()
     setVerboseLogging(getPreferences().verboseLogging)
@@ -241,7 +242,7 @@ export class Engine {
     const deadline = Date.now() + ms
     for (;;) {
       const s = this.status(batchId)
-      if (!s || s.state !== 'running' || Date.now() >= deadline) return s
+      if (s?.state !== 'running' || Date.now() >= deadline) return s
       await new Promise<void>((resolve) => {
         const t = setTimeout(done, Math.min(1000, Math.max(0, deadline - Date.now())))
         function done(): void {

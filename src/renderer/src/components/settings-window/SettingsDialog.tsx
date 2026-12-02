@@ -73,7 +73,7 @@ export function SettingsDialog() {
             >
               <span className="text-ink-3">{s.icon}</span>
               {s.label}
-              {s.id === 'updates' && updateReady && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-ember" aria-label="Update available" />}
+              {s.id === 'updates' && updateReady && <span role="img" className="ml-auto h-1.5 w-1.5 rounded-full bg-ember" aria-label="Update available" />}
             </button>
           ))}
         </nav>

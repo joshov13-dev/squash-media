@@ -31,6 +31,7 @@ export interface NameContext {
   now?: Date
 }
 
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are illegal in file names, so they are matched on purpose
 const ILLEGAL = /[\\/:*?"<>|\x00-\x1f]/g
 
 function isoDate(d: Date): string {

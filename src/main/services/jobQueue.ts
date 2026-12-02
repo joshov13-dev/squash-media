@@ -167,7 +167,10 @@ export class JobQueue {
     const perFile = requests.map((r) => this.predict(r))
     let images = 0
     let videos = 0
-    requests.forEach((r, i) => (r.type === 'image' ? (images += perFile[i]) : (videos += perFile[i])))
+    for (const [i, r] of requests.entries()) {
+      if (r.type === 'image') images += perFile[i]
+      else videos += perFile[i]
+    }
     const total = Math.max(images / imageLaneSpeedup(this.imageLanes()), videos / imageLaneSpeedup(this.deps.getPreferences().videosAtOnce))
     return { perFile, total }
   }

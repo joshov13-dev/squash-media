@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import type { Stats } from 'node:fs'
 import { open, readdir, stat } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative } from 'node:path'
 import { IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from '@shared/codecs'
@@ -44,7 +45,7 @@ async function expand(paths: string[], rejected: ResolveResult['rejected']): Pro
   let root = ''
   const walk = async (p: string, depth: number): Promise<void> => {
     if (out.length >= MAX_FILES) return
-    let s
+    let s: Stats
     try {
       s = await stat(p)
     } catch {

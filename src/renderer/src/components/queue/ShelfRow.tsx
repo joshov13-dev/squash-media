@@ -140,6 +140,8 @@ export const ShelfRow = memo(function ShelfRow({ job, selected }: { job: MediaJo
   const finished = job.status === 'failed' || job.status === 'cancelled' || job.status === 'completed' || job.status === 'skipped'
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit
+    // biome-ignore lint/a11y/useKeyWithClickEvents: mouse shortcut; the keyboard path is the button inside
     <div
       role="listitem"
       aria-current={selected || undefined}
@@ -169,6 +171,8 @@ export const ShelfRow = memo(function ShelfRow({ job, selected }: { job: MediaJo
       <div className="flex w-[150px] shrink-0 justify-end">
         <StateCell job={job} />
       </div>
+      {/** biome-ignore lint/a11y/noStaticElementInteractions: mouse shortcut; the keyboard path is the button inside */}
+      {/** biome-ignore lint/a11y/useKeyWithClickEvents: mouse shortcut; the keyboard path is the button inside */}
       <div
         className="absolute top-1/2 right-[170px] hidden -translate-y-1/2 items-center gap-0.5 rounded-md border border-line bg-raised p-0.5 shadow-sm group-focus-within:flex group-hover:flex"
         onClick={(e) => e.stopPropagation()}

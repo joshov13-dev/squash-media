@@ -2,7 +2,7 @@
 // stopped growing, so a video still being copied or recorded is not picked
 // up half-written. Files already in the folder when watching starts are left
 // alone.
-import { watch, type FSWatcher } from 'node:fs'
+import { watch, type Dirent, type FSWatcher } from 'node:fs'
 import { open, readdir, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { WatchFolder, WatchStatus } from '@shared/types'
@@ -165,7 +165,7 @@ export class FolderWatcher {
   /** List candidate files already in a folder, so start() can mark them known. */
   private async seedExisting(root: string, depth = 0): Promise<void> {
     if (depth > SEED_MAX_DEPTH) return
-    let entries
+    let entries: Dirent[]
     try {
       entries = await readdir(root, { withFileTypes: true })
     } catch {

@@ -98,6 +98,7 @@ export function FileShelf() {
         </p>
       )}
 
+      {/** biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit */}
       <div role="list" aria-label="Files" className="flex-1 space-y-1.5 overflow-y-auto px-3 pt-1 pb-3">
         {jobs.map((job) => (
           <ShelfRow key={job.id} job={job} selected={job.id === selectedId} />

@@ -143,6 +143,7 @@ export function HistoryDialog() {
 
   const load = useCallback(async () => setRuns(await api.listHistory(100)), [])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again on purpose when the file or dialog changes
   useEffect(() => {
     if (open) void load()
   }, [open, active, load])
@@ -164,6 +165,7 @@ export function HistoryDialog() {
         {messages.length > 0 && (
           <div role="status" className="mb-3 space-y-1 rounded-lg bg-hover px-3 py-2 text-[12px] text-ink-2">
             {messages.slice(0, 6).map((m, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed list that never reorders
               <p key={i}>{m}</p>
             ))}
             {messages.length > 6 && <p className="text-ink-3">...and {messages.length - 6} more</p>}

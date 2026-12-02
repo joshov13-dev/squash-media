@@ -89,7 +89,7 @@ async function shot(app, name) {
 }
 
 const key = (app, k, code = k, vk = 0) => app.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk })
-const escape = (app) => key(app, 'Escape', 'Escape', 27)
+const pressEscape = (app) => key(app, 'Escape', 'Escape', 27)
 const loaded = `document.querySelectorAll('[role=listitem]').length >= 7 && !document.body.innerText.includes('reading more')`
 
 const click = (app, text, selector = 'button') =>
@@ -204,7 +204,7 @@ async function docs() {
   await click(app, 'Photos')
   await sleep(400)
   await shot(app, 'finetune-photos')
-  await escape(app)
+  await pressEscape(app)
   await sleep(400)
   await click(app, 'Compress')
   await sleep(900)
@@ -215,11 +215,11 @@ async function docs() {
   await click(app, 'Failed')
   await sleep(500)
   await shot(app, 'failed')
-  await escape(app)
+  await pressEscape(app)
   await click(app, 'History')
   await sleep(800)
   await shot(app, 'history')
-  await escape(app)
+  await pressEscape(app)
   await sleep(300)
   await click(app, 'Settings')
   await sleep(700)

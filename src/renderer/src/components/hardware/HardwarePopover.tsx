@@ -46,6 +46,7 @@ export function HardwarePopover({ children }: { children: ReactNode }) {
                 </Row>
                 <Row label="Memory">{hw.totalMemoryGB} GB</Row>
                 {hw.gpus.map((g, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: fixed list that never reorders
                   <Row key={i} label={i === 0 ? 'Graphics' : ''}>
                     {g.model}
                     {g.vramMB ? ` · ${Math.round(g.vramMB / 1024)} GB` : ''}
