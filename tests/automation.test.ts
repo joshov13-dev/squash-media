@@ -29,7 +29,7 @@ describe('automation options', () => {
   })
 
   it('explains bad options', () => {
-    expect(() => resolveOptions({ goal: 'tiny' })).toThrow(/Use one of: smaller, share/)
+    expect(() => resolveOptions({ goal: 'tiny' })).toThrow(/Use one of: smaller, 1080p, share/)
     expect(() => resolveOptions({ photo: { quality: 0 } })).toThrow(OptionError)
     expect(() => resolveOptions({ video: { codec: 'hevc', container: 'webm' } })).toThrow(/cannot go in WEBM/)
     expect(() => resolveOptions({ output: { mode: 'folder' } })).toThrow(/output.folder is needed/)

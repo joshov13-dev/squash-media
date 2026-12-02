@@ -88,6 +88,7 @@ export interface ResolvedOptions {
 export const GOAL_ALIASES: Record<string, string> = {
   smaller: 'goal-smaller',
   default: 'goal-smaller',
+  '1080': 'goal-1080p',
   share: 'goal-share',
   web: 'goal-share',
   smallest: 'goal-smallest',
