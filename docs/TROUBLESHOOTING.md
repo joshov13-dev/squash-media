@@ -16,16 +16,16 @@ FFmpeg is the part of SquashMedia that reads and writes videos and iPhone (HEIC)
 
 Download SquashMedia again from the [release page](https://github.com/joshov13-dev/squash-media/releases/latest) and reinstall it (or replace the portable file). If it happens again straight away, check your antivirus's quarantine list for files from SquashMedia and allow them.
 
-### A file has red text under it
+### A file says Failed
 
-That file couldn't be compressed, and the red text says why in plain words. Hover over it to see the technical details. The usual causes:
+That file couldn't be compressed. Click the red **Failed** button to see why in plain words, with the technical details underneath. The usual causes:
 
-- The file is open in another program. Close it and click the circular arrow next to the file to try again.
-- The disk is full, or you picked a folder you can't save to. Choose another folder in the **Output** tab.
-- The file is damaged. Check it opens in another program.
+- The file is open in another program. Close it, then hover over the file and click the circular arrow (**Do this file again**).
+- The disk is full, or you picked a folder you can't save to. Choose another folder under **Save new files**.
+- The file is damaged, for example a download that was cut short. Check it opens in another program, or download it again.
 - The graphics card failed and so did the processor. That usually means the file is damaged or in an unusual format.
 
-If you think it's a bug, hover over the file and click the clipboard button (**Copy the details**), or click **Copy details** in the box under the queue. Then paste it into a [new issue](https://github.com/joshov13-dev/squash-media/issues/new). It includes the file's details and your settings, but not its folder, which could include your name. For anything that isn't tied to one file, see [Getting the log](#getting-the-log) below.
+If you think it's a bug, click **Copy details** in the Failed box, or in the box under the list. Then paste it into a [new issue](https://github.com/joshov13-dev/squash-media/issues/new). It includes the file's details and your settings, but not its folder, which could include your name. For anything that isn't tied to one file, see [Getting the log](#getting-the-log) below.
 
 ### It says "Original kept"
 
@@ -41,15 +41,23 @@ Open **History**, find the run and click **Undo**. The originals come back from 
 
 ### Compressing a video is slow
 
-Video takes time, especially long 4K videos. First check that **Use my graphics card** is on in the **Quick** tab (see [Lots of videos? Use your graphics card](USER-GUIDE.md#lots-of-videos-use-your-graphics-card)). You can also pick **Fast** or **Fastest** under **Speed**, or a lower **Resolution**. The time left shown next to each file gets more accurate the more you use SquashMedia.
+Video takes time, especially long 4K videos. First check that **Fine-tune** > **Videos** > **Encoder** is on **Auto** and names your graphics card (see [Lots of videos? Use your graphics card](USER-GUIDE.md#lots-of-videos-use-your-graphics-card)). You can also pick **Fast** or **Fastest** under **Speed**, or a lower **Resolution**. The time left shown next to each file gets more accurate the more you use SquashMedia.
 
-### "Use my graphics card" is greyed out
+### The graphics card encoders are greyed out
 
-SquashMedia didn't find a graphics card it can use for video. Updating your graphics driver (from NVIDIA, Intel or AMD's website) and restarting SquashMedia often fixes it. Some older or very basic graphics chips have no video encoder at all; then videos use the processor.
+In **Fine-tune** > **Videos** > **Encoder**, greyed-out options mean SquashMedia didn't find that graphics card, or couldn't use it for video. Updating your graphics driver (from NVIDIA, Intel or AMD's website) and restarting SquashMedia often fixes it. Some older or very basic graphics chips have no video encoder at all; then videos use the processor.
 
 ### My computer is slow while it works
 
-That is expected. SquashMedia uses every processor core to finish sooner. Turn on **Keep the PC responsive** in **Settings** to let other programs go first. It goes back to normal when the queue is done.
+That is expected. SquashMedia uses every processor core to finish sooner. Turn on **Keep the PC responsive** in **Settings** to let other programs go first. It goes back to normal when the run is done.
+
+### Updates
+
+- **"Could not reach GitHub"**: SquashMedia couldn't get online. It tries again in a few hours, or click **Check now** in **Settings** > **Updates**.
+- **"The download did not match its checksum"**: the file arrived damaged, so SquashMedia deleted it. Click **Try again**. If it keeps happening, download the new version from the [release page](https://github.com/joshov13-dev/squash-media/releases/latest) yourself.
+- **"The new version is not ready to download yet"**: a release is still being put together. Try again in a little while.
+- **The update strip went away**: you clicked the cross (it comes back next time SquashMedia starts) or **Skip this version** (click **Check now** in **Settings** > **Updates** to see it again).
+- **On 0.5.0 with the Linux AppImage**: that version can't update itself. Download the new one from the release page once.
 
 ### A watched folder says it can't be found
 
