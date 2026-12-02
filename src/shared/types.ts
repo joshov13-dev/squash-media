@@ -220,6 +220,8 @@ export interface AppPreferences {
   verboseLogging: boolean
   /** Connected AI apps may use Replace mode. Off unless the person turns it on. */
   aiCanReplace: boolean
+  /** A version the person chose to skip. Stays quiet until a newer one or Check now. */
+  skippedVersion?: string
 }
 
 export interface UpdateState {
@@ -237,6 +239,10 @@ export interface UpdateState {
   lastChecked?: number
   /** True when this copy downloads and installs updates by itself. */
   selfUpdate: boolean
+  /** Copies that cannot replace themselves: the file downloaded for them, once checked. */
+  filePath?: string
+  /** The release file this copy would download. */
+  fileName?: string
 }
 
 export interface AiAppStatus {

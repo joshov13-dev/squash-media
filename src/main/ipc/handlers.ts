@@ -233,8 +233,11 @@ export function registerIpcHandlers({ queue, history, watcher, updater, terms }:
     if (existsSync(path)) shell.showItemInFolder(path)
     else shell.openPath(dirname(path))
   })
-  ipcMain.handle(IPC.checkForUpdate, () => updater.check())
+  // Pressing Check now shows a version the person skipped earlier.
+  ipcMain.handle(IPC.checkForUpdate, () => updater.check(true))
   ipcMain.handle(IPC.installUpdate, () => updater.install())
+  ipcMain.handle(IPC.skipUpdate, (_e, version: unknown) => updater.skip(String(version)))
+  ipcMain.handle(IPC.cancelUpdate, () => updater.cancel())
   ipcMain.handle(IPC.getLoginItem, () => (loginItemsSupported ? app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin : null))
   ipcMain.handle(IPC.setLoginItem, (_e, open: unknown) => {
     if (loginItemsSupported) app.setLoginItemSettings({ openAtLogin: Boolean(open), args: ['--hidden'] })

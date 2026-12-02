@@ -153,3 +153,39 @@ jobs:
             release/*/*.AppImage
             release/*/*.deb
             release/*/latest-linux.yml
+
+  checksums:
+    # SHA256SUMS.txt lets copies that cannot update themselves (portable exe,
+    # Mac, .deb) check the file they download. It is attached last, so the app
+    # treats it as the sign that a release is complete. Generated on every run
+    # so a broken step shows up before a release, not during one.
+    name: Checksums
+    needs: [windows, mac, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: SquashMedia-*
+          path: artifacts
+          merge-multiple: true
+      - name: Hash every release file
+        run: |
+          mkdir sums
+          find artifacts -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.yml' -o -name '*.blockmap' \) -exec cp {} sums/ \;
+          cd sums
+          sha256sum -- * > ../SHA256SUMS.txt
+          cat ../SHA256SUMS.txt
+          for f in SquashMedia-Portable-*-x64.exe SquashMedia-*-mac-arm64.dmg SquashMedia-*-mac-x64.dmg SquashMedia-*-amd64.deb; do
+            ls $f >/dev/null || { echo "missing $f"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: SHA256SUMS.txt
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SHA256SUMS.txt

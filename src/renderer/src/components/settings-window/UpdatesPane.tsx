@@ -1,4 +1,4 @@
-import { Download, RefreshCw, RotateCw } from 'lucide-react'
+import { Download, FolderOpen, RefreshCw, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '@renderer/lib/api'
 import { useSettings } from '@renderer/store/settingsStore'
@@ -19,7 +19,7 @@ function Status() {
         <p className="text-ink">
           Version {u.version} is out.{' '}
           <span className="text-ink-2">
-            {u.selfUpdate ? 'Downloading it now.' : 'This copy cannot update itself, so download the new one from the release page.'}
+            {u.selfUpdate ? 'Downloading it now.' : 'Download goes to your Downloads folder and is checked before it is used.'}
           </span>
         </p>
       )
@@ -31,7 +31,13 @@ function Status() {
         </div>
       )
     case 'ready':
-      return <p className="text-ink">Version {u.version} is ready. It installs when SquashMedia restarts.</p>
+      return u.selfUpdate ? (
+        <p className="text-ink">Version {u.version} is ready. It installs when SquashMedia restarts.</p>
+      ) : (
+        <p className="text-ink">
+          Version {u.version} is downloaded and matches its checksum. <span className="text-ink-2 break-all select-text">{u.filePath}</span>
+        </p>
+      )
     case 'error':
       return <p className="text-brick">Could not check: {u.error}</p>
     default:
@@ -66,7 +72,7 @@ export function UpdatesPane() {
           </p>
           <Status />
           <div className="flex flex-wrap gap-2">
-            {u?.state === 'ready' && (
+            {u?.state === 'ready' && u.selfUpdate && (
               <Button variant="primary" size="sm" disabled={busy} onClick={() => void api.installUpdate()}>
                 <RotateCw size={13} /> {busy ? 'Finish compressing first' : 'Restart and update'}
               </Button>
@@ -76,6 +82,21 @@ export function UpdatesPane() {
                 <Download size={13} /> Download {u.version}
               </Button>
             )}
+            {u?.state === 'ready' && !u.selfUpdate && (
+              <Button variant="primary" size="sm" onClick={() => void api.installUpdate()}>
+                <FolderOpen size={13} /> {api.platform === 'win32' ? 'Show it' : 'Open it'}
+              </Button>
+            )}
+            {u?.state === 'downloading' && !u.selfUpdate && (
+              <Button size="sm" variant="raised" onClick={() => void api.cancelUpdate()}>
+                Cancel
+              </Button>
+            )}
+            {u?.version && (u.state === 'available' || u.state === 'ready') && (
+              <Button size="sm" variant="plain" onClick={() => void api.skipUpdate(u.version!)}>
+                Skip this version
+              </Button>
+            )}
             <Button size="sm" variant="raised" disabled={checking || u?.state === 'checking' || u?.state === 'downloading'} onClick={() => void check()}>
               <RefreshCw size={13} className={checking ? 'animate-spin' : undefined} /> Check now
             </Button>
@@ -83,7 +104,7 @@ export function UpdatesPane() {
           {u?.notes && (u.state === 'available' || u.state === 'ready' || u.state === 'downloading') && (
             <details className="text-[12px]">
               <summary className="cursor-pointer text-ink-2 hover:text-ink">What's new</summary>
-              <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap text-ink-3">{u.notes.replace(/<[^>]+>/g, '')}</p>
+              <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap text-ink-3">{u.notes}</p>
             </details>
           )}
         </div>
@@ -92,7 +113,7 @@ export function UpdatesPane() {
           hint={
             u?.selfUpdate
               ? 'New versions download in the background and install the next time SquashMedia starts.'
-              : 'You get a note here when there is a new version to download.'
+              : 'A note appears at the top of the window when there is a new version. Nothing downloads until you press Download.'
           }
           checked={prefs.checkForUpdates}
           onChange={(checkForUpdates) => setPrefs({ checkForUpdates })}
