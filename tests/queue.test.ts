@@ -151,6 +151,48 @@ describe('JobQueue', () => {
     expect(existsSync(u.outputPath!)).toBe(true)
   })
 
+  it('leaves the original alone in overwrite mode when the result would be larger', async () => {
+    const dir = await tempDir()
+    const src = join(dir, 'tiny.jpg')
+    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } }).jpeg({ quality: 20 }).toFile(src)
+    const before = await readFile(src)
+    const { queue, trashed, waitFor } = harness()
+    await queue.enqueue([await imageJob(src, 'big', { ...DEFAULT_OUTPUT, mode: 'overwrite' }, { quality: 100 })])
+    const u = (await waitFor(['big'])).get('big')!
+    expect(u.status).toBe('skipped')
+    expect(u.note).toMatch(/Original kept/)
+    expect(trashed).toEqual([])
+    expect(await readFile(src)).toEqual(before)
+    // No temp files or new copies left beside it.
+    expect(await readdir(dir)).toEqual(['tiny.jpg'])
+  })
+
+  it.skipIf(!ffmpegAvailable)('leaves a video alone in overwrite mode when the result would be larger', async () => {
+    const dir = await tempDir()
+    const src = join(dir, 'clip.mp4')
+    await makeTestVideo(src, { seconds: 2 })
+    const before = await readFile(src)
+    const { queue, trashed, waitFor } = harness()
+    await queue.enqueue([
+      {
+        id: 'vbig',
+        filePath: src,
+        type: 'video',
+        sizeBytes: before.length,
+        info: await probeVideo(src),
+        // Near-lossless: always bigger than the test clip.
+        videoConfig: { ...DEFAULT_VIDEO_CONFIG, crf: 0, preset: 'ultrafast' },
+        output: { ...DEFAULT_OUTPUT, mode: 'overwrite' },
+      },
+    ])
+    const u = (await waitFor(['vbig'])).get('vbig')!
+    expect(u.status).toBe('skipped')
+    expect(u.note).toMatch(/Original kept/)
+    expect(trashed).toEqual([])
+    expect(await readFile(src)).toEqual(before)
+    expect(await readdir(dir)).toEqual(['clip.mp4'])
+  })
+
   it('reports failures without stopping the queue', async () => {
     const dir = await tempDir()
     const good = join(dir, 'good.png')
