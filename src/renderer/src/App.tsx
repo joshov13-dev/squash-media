@@ -8,7 +8,7 @@ import { PreviewPanel } from './components/preview/PreviewPanel'
 import { QueuePanel } from './components/queue/QueuePanel'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { SimplePanel } from './components/simple/SimplePanel'
-import { ViewChooser } from './components/simple/ViewChooser'
+import { TermsDialog } from './components/TermsDialog'
 import { useQueue } from './store/queueStore'
 import { useSettings } from './store/settingsStore'
 import { useSystem } from './store/systemStore'
@@ -19,6 +19,13 @@ function useBridge(): void {
     void api.getHardwareProfile().then(system.setHardware)
     void api.getAppInfo().then(system.setApp)
     void api.getUpdateState().then(system.setUpdate)
+    void api.getTerms().then((terms) => {
+      system.setTerms(terms)
+      // Files a watched folder found during start-up were held until we knew.
+      void useQueue.getState().releaseHeld()
+    })
+    // The app can stay open in the background for months; ask again when the six months are up.
+    const termsTimer = window.setInterval(() => void api.getTerms().then(useSystem.getState().setTerms), 6 * 60 * 60 * 1000)
     const offs = [
       api.onJobUpdate((u) => useQueue.getState().applyUpdate(u)),
       api.onQueueStats((s) => useSystem.getState().setStats(s)),
@@ -36,7 +43,10 @@ function useBridge(): void {
         if (s.preferences !== prev.preferences) void api.setPreferences(s.preferences)
       }),
     )
-    return () => offs.forEach((off) => off())
+    return () => {
+      window.clearInterval(termsTimer)
+      offs.forEach((off) => off())
+    }
   }, [])
 }
 
@@ -139,7 +149,7 @@ export function App() {
         <StatusBar simple={simple} />
       </div>
       <PowerCountdown />
-      <ViewChooser />
+      <TermsDialog />
       {dropping && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-ground/80">
           <div className="rounded-2xl bg-raised px-10 py-8 text-center shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">

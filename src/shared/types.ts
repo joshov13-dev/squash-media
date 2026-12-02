@@ -269,6 +269,9 @@ export interface AppInfo {
   platform: NodeJS.Platform
 }
 
+/** Licence and terms files shipped with the app (Settings > About). */
+export type LegalFileId = 'terms' | 'licence' | 'third-party' | 'ffmpeg-licence' | 'ffmpeg-source' | 'chromium'
+
 // ---------------------------------------------------------------------------
 // Jobs and progress
 // ---------------------------------------------------------------------------

@@ -6,7 +6,7 @@
   $schema: 'https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json',
   appId: 'com.squashmedia.app',
   productName: 'SquashMedia',
-  copyright: 'Copyright © 2026 SquashMedia contributors',
+  copyright: 'Copyright © 2026 Josh',
   directories: {
     buildResources: 'build',
     output: 'release/${version}',
@@ -17,6 +17,12 @@
     'out/**/*',
     'package.json',
     '!**/*.map',
+  ],
+  // Licence texts people can read next to the program, on every platform.
+  extraResources: [
+    { from: 'out/licenses/THIRD_PARTY_LICENSES.txt', to: 'THIRD_PARTY_LICENSES.txt' },
+    { from: 'LICENSE', to: 'SQUASHMEDIA-LICENSE.txt' },
+    { from: 'DISCLAIMER.md', to: 'DISCLAIMER.md' },
   ],
   asar: true,
   // sharp loads native libvips binaries, which cannot run from inside an asar.
@@ -41,7 +47,7 @@
       {
         from: 'binaries/win',
         to: 'bin',
-        filter: ['ffmpeg.exe', 'ffprobe.exe', '*.dll', 'FFMPEG-LICENSE.txt'],
+        filter: ['ffmpeg.exe', 'ffprobe.exe', '*.dll', 'FFMPEG-LICENSE.txt', 'FFMPEG-SOURCE.txt'],
       },
     ],
   },
@@ -74,7 +80,7 @@
       {
         from: 'binaries/mac-${arch}',
         to: 'bin',
-        filter: ['ffmpeg', 'ffprobe', 'FFMPEG-LICENSE.txt'],
+        filter: ['ffmpeg', 'ffprobe', 'FFMPEG-LICENSE.txt', 'FFMPEG-SOURCE.txt'],
       },
     ],
   },
@@ -85,7 +91,7 @@
     icon: 'build/icon.png',
     category: 'Graphics',
     executableName: 'squashmedia',
-    maintainer: 'SquashMedia <squashmedia@users.noreply.github.com>',
+    maintainer: 'Josh <248544753+joshov13-dev@users.noreply.github.com>',
     synopsis: 'Compress photos and videos',
     target: [
       { target: 'AppImage', arch: ['x64'] },
@@ -95,7 +101,7 @@
       {
         from: 'binaries/linux',
         to: 'bin',
-        filter: ['ffmpeg', 'ffprobe', 'FFMPEG-LICENSE.txt'],
+        filter: ['ffmpeg', 'ffprobe', 'FFMPEG-LICENSE.txt', 'FFMPEG-SOURCE.txt'],
       },
     ],
   },
