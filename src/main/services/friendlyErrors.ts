@@ -63,11 +63,11 @@ const RULES: Rule[] = [
   },
   {
     test: /Invalid data found|moov atom not found|could not find codec parameters|Invalid argument.*Input|End of file/i,
-    message: 'This video looks damaged or incomplete, so it cannot be read.',
+    message: 'This video looks damaged or incomplete. If it was downloaded, try downloading it again.',
   },
   {
     test: /Unsupported image format|Input buffer contains unsupported image format|Premature end|corrupt|VipsJpeg|VipsForeignLoad/i,
-    message: 'This picture looks damaged or uses a format SquashMedia cannot read.',
+    message: 'This picture looks damaged or uses a format SquashMedia cannot read. Check it opens in another app, or download it again.',
   },
   {
     test: /Input image exceeds pixel limit/i,

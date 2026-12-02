@@ -98,7 +98,11 @@ export class Updater {
 
   private async checkWithUpdater(): Promise<void> {
     if (!this.autoUpdater) {
-      const { autoUpdater } = await import('electron-updater')
+      // electron-updater is CommonJS and exposes autoUpdater through a getter,
+      // which a bundled import() does not always surface as a named export.
+      const mod = (await import('electron-updater')) as typeof import('electron-updater') & { default?: typeof import('electron-updater') }
+      const autoUpdater = mod.autoUpdater ?? mod.default?.autoUpdater
+      if (!autoUpdater) throw new Error('electron-updater did not load')
       autoUpdater.autoDownload = true
       autoUpdater.autoInstallOnAppQuit = true
       autoUpdater.logger = null

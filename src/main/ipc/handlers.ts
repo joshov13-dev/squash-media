@@ -1,3 +1,4 @@
+import { friendlyError } from '../services/friendlyErrors'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { dirname, extname, isAbsolute } from 'node:path'
@@ -171,7 +172,10 @@ export function registerIpcHandlers({ queue, history, watcher, updater, terms }:
   ipcMain.handle(IPC.previewImage, (_e, req: ImagePreviewRequest) => {
     assertPath(req.filePath)
     if (req.resultPath && (!isAbsolute(req.resultPath) || !existsSync(req.resultPath))) req = { ...req, resultPath: undefined }
-    return req.quick ? quickPreviews.run(req) : fullPreviews.run(req)
+    // Plain words for the preview panel, not libvips text.
+    return (req.quick ? quickPreviews.run(req) : fullPreviews.run(req)).catch((e: unknown) => {
+      throw new Error(friendlyError(e).message)
+    })
   })
 
   ipcMain.handle(IPC.previewVideo, async (_e, req: VideoPreviewRequest): Promise<VideoPreviewResult | null> => {

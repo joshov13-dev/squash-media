@@ -16,8 +16,8 @@ function Reading({ label, value }: { label: string; value: number | null }) {
   )
 }
 
-/** Machine readings on the left, progress on the right. Simple view leaves out the readings. */
-export function StatusBar({ simple = false }: { simple?: boolean }) {
+/** Machine readings on the left, progress on the right. */
+export function StatusBar() {
   const load = useSystem((s) => s.load)
   const hw = useSystem((s) => s.hardware)
   const stats = useSystem((s) => s.stats)
@@ -32,8 +32,8 @@ export function StatusBar({ simple = false }: { simple?: boolean }) {
   const active = stats?.active ?? false
 
   return (
-    <footer className="flex h-8 shrink-0 items-center gap-5 bg-ground px-3 text-[12px]">
-      {!simple && (
+    <footer className="flex h-8 shrink-0 items-center gap-5 border-t border-line bg-panel px-3 text-[12px]">
+      {(
         <>
           <HardwarePopover>
             <button type="button" className="flex h-6 max-w-[240px] items-center gap-1.5 rounded px-1.5 text-ink-2 hover:bg-raised hover:text-ink">

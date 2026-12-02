@@ -187,3 +187,17 @@ describe('Replace mode', () => {
 
 // Make the defaults visible to the type checker so unused imports stay honest.
 void DEFAULT_PREFERENCES
+
+describe('cut-off photos', () => {
+  it('fails a truncated JPEG instead of saving a half-grey copy', async () => {
+    const dir = await tempDir()
+    const whole = await sharp({ create: { width: 1200, height: 900, channels: 3, background: '#7a9' } })
+      .composite([{ input: Buffer.from('<svg width="1200" height="900"><circle cx="600" cy="450" r="300" fill="#f80"/></svg>') }])
+      .jpeg({ quality: 95 })
+      .toBuffer()
+    const cut = join(dir, 'cut.jpg')
+    await writeFile(cut, whole.subarray(0, Math.floor(whole.length * 0.3)))
+    const { compressImage } = await import('../src/main/services/imageProcessor')
+    await expect(compressImage(cut, { ...DEFAULT_IMAGE_CONFIG, outputPath: join(dir, 'out.jpg') } as never)).rejects.toThrow()
+  })
+})

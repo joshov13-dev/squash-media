@@ -16,8 +16,8 @@ import type { AppPreferences, ImageJobConfig, OutputSettings, VideoJobConfig } f
 
 export type SettingsTab = 'quick' | 'image' | 'video' | 'output'
 
-/** Simple shows a few plain choices. Normal shows the comparison and every setting. */
-export type ViewMode = 'simple' | 'normal'
+/** Light, dark, or whatever the operating system is set to. */
+export type ThemeChoice = 'system' | 'light' | 'dark'
 
 interface SettingsState {
   image: ImageJobConfig
@@ -31,8 +31,9 @@ interface SettingsState {
   /** The Quick tab goal the shared settings came from. Null once edited by hand. */
   goalId: string | null
   preferences: AppPreferences
-  /** Null until the person picks one on first launch. */
-  view: ViewMode | null
+  theme: ThemeChoice
+  /** Whether the advanced settings drawer is open. */
+  fineTuneOpen: boolean
 
   setImage: (patch: Partial<ImageJobConfig>) => void
   setImageResize: (patch: Partial<ImageJobConfig['resize']>) => void
@@ -49,8 +50,9 @@ interface SettingsState {
   resetOutput: () => void
   applyGoal: (goal: Goal) => void
   setPreferences: (patch: Partial<AppPreferences>) => void
-  setView: (view: ViewMode) => void
-  /** Everything back to how it was on first launch. Saved presets and the view are kept. */
+  setTheme: (theme: ThemeChoice) => void
+  setFineTuneOpen: (open: boolean) => void
+  /** Everything back to how it was on first launch. Saved presets and the theme are kept. */
   resetAll: () => void
 }
 
@@ -84,7 +86,8 @@ export const useSettings = create<SettingsState>()(
       tab: 'quick',
       goalId: GOALS[0].id,
       preferences: DEFAULT_PREFERENCES,
-      view: null,
+      theme: 'system',
+      fineTuneOpen: false,
 
       setImage: (patch) => set((s) => ({ image: { ...s.image, ...patch }, imagePresetId: null, goalId: null })),
       setImageResize: (patch) =>
@@ -144,7 +147,8 @@ export const useSettings = create<SettingsState>()(
           goalId: goal.id,
         })),
       setPreferences: (patch) => set((s) => ({ preferences: { ...s.preferences, ...patch } })),
-      setView: (view) => set({ view }),
+      setTheme: (theme) => set({ theme }),
+      setFineTuneOpen: (fineTuneOpen) => set({ fineTuneOpen }),
       resetAll: () =>
         set({
           image: DEFAULT_IMAGE_CONFIG,
@@ -159,7 +163,9 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'squashmedia-settings',
-      version: 3,
+      version: 4,
+      // The drawer always starts closed.
+      partialize: (s) => ({ ...s, fineTuneOpen: false }),
       // Version 1 defaulted videos to the CPU. "Auto" uses the graphics card
       // when there is one, and still falls back to the CPU when there is not.
       migrate: (persisted, version) => {
@@ -170,6 +176,8 @@ export const useSettings = create<SettingsState>()(
           const { suffix, ...rest } = p.output as OutputSettings & { suffix?: string }
           p.output = { ...rest, nameTemplate: `{name}${suffix?.trim() || '_compressed'}` }
         }
+        // Version 4 merged the Simple and Normal views into one window.
+        if (version < 4) delete (p as Partial<SettingsState> & { view?: unknown }).view
         return p as SettingsState
       },
       // Merge saved settings over defaults so new fields get sensible values.

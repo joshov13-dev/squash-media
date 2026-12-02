@@ -9,11 +9,11 @@ export function ModalTrigger({ icon, label, badge }: { icon: ReactNode; label: s
     <Dialog.Trigger asChild>
       <button
         type="button"
-        className="no-drag relative flex h-8 items-center gap-1.5 rounded-md px-2.5 text-ink-2 transition-colors hover:bg-raised hover:text-ink data-[state=open]:bg-raised data-[state=open]:text-ink"
+        className="no-drag relative flex h-8 items-center gap-1.5 rounded-md px-2.5 text-on-shell-2 transition-colors hover:bg-white/10 hover:text-on-shell data-[state=open]:bg-white/15 data-[state=open]:text-on-shell"
       >
         {icon}
         {label}
-        {badge && <span className="absolute top-1.5 right-1 h-1.5 w-1.5 rounded-full bg-ember" aria-hidden />}
+        {badge && <span className="absolute top-1.5 right-1 h-1.5 w-1.5 rounded-full bg-white" aria-hidden />}
       </button>
     </Dialog.Trigger>
   )
@@ -39,7 +39,7 @@ export function ModalBody({
       <Dialog.Overlay className="fixed inset-0 z-40 bg-ground/75" />
       <Dialog.Content
         style={{ width }}
-        className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] max-w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl bg-raised shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] outline-none"
+        className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] max-w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-line bg-raised shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] outline-none"
       >
         <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <Dialog.Title className="font-display text-[16px] font-semibold text-ink">{title}</Dialog.Title>
@@ -51,7 +51,7 @@ export function ModalBody({
         </div>
         <Dialog.Description className="sr-only">{description}</Dialog.Description>
         <div className={cn('min-h-0 flex-1 overflow-y-auto px-6 pb-6 text-[13px]', className)}>{children}</div>
-        {footer && <div className="flex items-center justify-between gap-3 rounded-b-2xl bg-panel px-6 py-3.5">{footer}</div>}
+        {footer && <div className="flex items-center justify-between gap-3 rounded-b-lg bg-panel px-6 py-3.5">{footer}</div>}
       </Dialog.Content>
     </Dialog.Portal>
   )

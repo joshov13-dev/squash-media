@@ -31,6 +31,8 @@ export const ALLOWED = new Set([
   'CC0-1.0',
   'Unlicense',
   'LGPL-3.0-or-later',
+  // Fonts bundled into the interface (Barlow Condensed).
+  'OFL-1.1',
 ])
 
 /** Is an SPDX expression acceptable? OR needs one allowed side, AND needs all. */
