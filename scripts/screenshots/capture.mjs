@@ -4,9 +4,13 @@
 //
 //   npm run dist:dir
 //   node scripts/screenshots/make-samples.mjs <samples>
-//   node scripts/screenshots/capture.mjs <SquashMedia.exe> <samples> <out folder> [light|dark ...]
+//   node scripts/screenshots/capture.mjs <SquashMedia.exe> <samples> <out folder> [light|dark|docs ...]
+//
+// "docs" takes the set used by the README and docs/USER-GUIDE.md, in light.
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -17,12 +21,19 @@ mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 let port = 9400
 
-async function launch({ args = [], accepted = true }) {
+/** A fresh copy of the samples per launch, so files made by an earlier run never show up. */
+function freshSamples() {
+  const dir = mkdtempSync(join(tmpdir(), 'sqm-media-'))
+  cpSync(samples, dir, { recursive: true })
+  return dir
+}
+
+async function launch({ args = [], accepted = true, env = {} }) {
   const data = mkdtempSync(join(tmpdir(), 'sqm-shot-'))
   if (accepted) writeFileSync(join(data, 'terms.json'), JSON.stringify({ version: 1, acceptedAt: Date.now() }))
   const p = ++port
   const child = spawn(exe, [`--remote-debugging-port=${p}`, `--user-data-dir=${data}`, ...args], {
-    env: { ...process.env, SQUASHMEDIA_HEADLESS: '1', SQUASHMEDIA_USER_DATA: data },
+    env: { ...process.env, SQUASHMEDIA_HEADLESS: '1', SQUASHMEDIA_USER_DATA: data, ...env },
     stdio: 'ignore',
   })
   let target
@@ -76,6 +87,10 @@ async function shot(app, name) {
   console.log(`  ${name}.png`)
 }
 
+const key = (app, k, code = k, vk = 0) => app.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk })
+const escape = (app) => key(app, 'Escape', 'Escape', 27)
+const loaded = `document.querySelectorAll('[role=listitem]').length >= 7 && !document.body.innerText.includes('reading more')`
+
 const click = (app, text, selector = 'button') =>
   app.evaluate(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)})); el?.click(); return !!el })()`)
 
@@ -88,7 +103,7 @@ async function waitFor(app, expression, ms = 60_000) {
   return false
 }
 
-for (const theme of themes) {
+for (const theme of themes.filter((t) => t !== 'docs')) {
   console.log(theme)
   let app = await launch({ accepted: false })
   await prepare(app, theme)
@@ -100,7 +115,7 @@ for (const theme of themes) {
   await shot(app, `${theme}-empty`)
   app.close()
 
-  app = await launch({ args: [samples] })
+  app = await launch({ args: [freshSamples()] })
   await prepare(app, theme)
   await waitFor(app, `document.querySelectorAll('[role=listitem]').length >= 8 || (document.querySelectorAll('[role=listitem]').length >= 7 && !document.body.innerText.includes('reading more'))`)
   await sleep(1500)
@@ -130,7 +145,7 @@ for (const theme of themes) {
   app.close()
 
   // A size-limited goal, so the tag shows whether each file fits.
-  app = await launch({ args: [samples] })
+  app = await launch({ args: [freshSamples()] })
   await prepare(app, theme)
   await waitFor(app, `document.querySelectorAll('[role=listitem]').length >= 7 && !document.body.innerText.includes('reading more')`)
   await app.evaluate(`document.querySelector('[aria-label^="Discord"]')?.click()`)
@@ -141,4 +156,102 @@ for (const theme of themes) {
   await shot(app, `${theme}-discord`)
   app.close()
 }
+if (themes.includes('docs')) await docs()
 process.exit(0)
+
+/** The README and user guide set, in the light theme. */
+async function docs() {
+  console.log('docs')
+  const theme = 'light'
+  let app = await launch({ accepted: false })
+  await prepare(app, theme)
+  await shot(app, 'first-launch')
+  app.close()
+
+  app = await launch({})
+  await prepare(app, theme)
+  await shot(app, 'empty')
+  await click(app, 'Help')
+  await sleep(500)
+  await shot(app, 'help')
+  app.close()
+
+  app = await launch({ args: [freshSamples()] })
+  await prepare(app, theme)
+  await waitFor(app, loaded)
+  await sleep(1200)
+  await app.evaluate(`[...document.querySelectorAll('[role=listitem]')].find((r) => r.innerText.includes('harbour-evening'))?.click()`)
+  await sleep(2500)
+  await shot(app, 'compare')
+  await app.evaluate(`[...document.querySelectorAll('[role=listitem]')].find((r) => r.innerText.includes('drone-over'))?.click()`)
+  await sleep(800)
+  await click(app, 'Preview sample')
+  await waitFor(app, `document.body.innerText.includes('fps')`, 60_000)
+  await sleep(800)
+  await shot(app, 'video-preview')
+  await click(app, 'Fine-tune')
+  await sleep(700)
+  await shot(app, 'finetune-videos')
+  await click(app, 'Names & saving')
+  await sleep(400)
+  await shot(app, 'names-and-saving')
+  await click(app, 'Photos')
+  await sleep(400)
+  await shot(app, 'finetune-photos')
+  await escape(app)
+  await sleep(400)
+  await click(app, 'Compress')
+  await sleep(900)
+  await shot(app, 'compressing')
+  await waitFor(app, `!!document.querySelector('[role=status]')`, 180_000)
+  await sleep(800)
+  await shot(app, 'done')
+  await click(app, 'Failed')
+  await sleep(500)
+  await shot(app, 'failed')
+  await escape(app)
+  await click(app, 'History')
+  await sleep(800)
+  await shot(app, 'history')
+  await escape(app)
+  await sleep(300)
+  await click(app, 'Settings')
+  await sleep(700)
+  await shot(app, 'settings')
+  for (const [label, name] of [['Watch folders', 'watch-folders'], ['AI and command line', 'ai-apps']]) {
+    await click(app, label)
+    await sleep(700)
+    await shot(app, name)
+  }
+  app.close()
+
+  app = await launch({ args: [freshSamples()] })
+  await prepare(app, theme)
+  await waitFor(app, loaded)
+  await app.evaluate(`document.querySelector('[aria-label^="Discord"]')?.click()`)
+  await sleep(500)
+  await click(app, 'Compress')
+  await waitFor(app, `!!document.querySelector('[role=status]')`, 180_000)
+  await sleep(800)
+  await shot(app, 'discord')
+  app.close()
+
+  // The update strip, from a pretend release on this computer.
+  const body = Buffer.alloc(1_000_000, 1)
+  const name = 'SquashMedia-Portable-9.9.9-x64.exe'
+  const server = createServer((req, res) => {
+    if (req.url === '/latest/download/SHA256SUMS.txt') return res.end(`${createHash('sha256').update(body).digest('hex')}  ${name}
+`)
+    res.writeHead(404)
+    res.end()
+  }).listen(0, '127.0.0.1')
+  await new Promise((r) => server.once('listening', r))
+  app = await launch({ env: { SQUASHMEDIA_UPDATE_URL: `http://127.0.0.1:${server.address().port}` } })
+  await prepare(app, theme)
+  await app.evaluate(`window.api.checkForUpdate()`)
+  await waitFor(app, `!!document.querySelector('[aria-label=Update]')`, 20_000)
+  await sleep(500)
+  await shot(app, 'update')
+  app.close()
+  server.close()
+}

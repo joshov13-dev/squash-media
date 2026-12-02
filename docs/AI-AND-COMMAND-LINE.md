@@ -45,7 +45,7 @@ Keep the AI app open while a long batch runs: closing it stops the batch (files 
 
 ## The squashmedia command
 
-For scripts, or if you like typing, SquashMedia has a command line tool. It uses the same goals as the Quick tab, the same settings folder as the window, and its runs appear in **History**.
+For scripts, or if you like typing, SquashMedia has a command line tool. It uses the same goals as the tiles in the window, the same settings folder as the window, and its runs appear in **History**.
 
 To install it, open **Settings**, choose **AI and command line**, and click **Install the squashmedia command**. Then open a new terminal window (Command Prompt or PowerShell on Windows).
 
