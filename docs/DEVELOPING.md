@@ -69,7 +69,7 @@ ELECTRON_RUN_AS_NODE=1 npx electron out/main/cli.js mcp     # MCP over stdio
 ### Making a release
 
 1. Change `version` in `package.json` (and `package-lock.json`, with `npm version <x.y.z> --no-git-tag-version`) and merge it into `main`.
-2. Create a release on GitHub with a new tag such as `v0.6.0` on `main`, or push the tag yourself. Keep it a normal published release, not a draft or pre-release: copies look at `releases/latest`.
+2. Create a release on GitHub with a new tag such as `v0.6.0` on `main`, and paste `.github/release-notes/v0.6.0.md` (or the file for your version) into its notes. The app shows them under What's new. Keep it a normal published release, not a draft or pre-release: copies look at `releases/latest`.
 3. The workflow builds every platform and attaches the installers to the release, with `latest.yml` and `latest-linux.yml`, plus the exact FFmpeg source (GPL). Installed copies use the `.yml` files to update themselves, so leave them in place.
 4. When every platform has finished, the **Checksums** job attaches `SHA256SUMS.txt`. Copies that can't replace themselves (portable, Mac, .deb) only see a new version once that file is there, so if a platform job fails, re-run it and let Checksums finish.
 5. Before the first release that relies on it, rehearse a self-update on an installed Windows copy: it is the one path the tests can't run.
