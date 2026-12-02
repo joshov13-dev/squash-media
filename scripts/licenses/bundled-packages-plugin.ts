@@ -2,7 +2,7 @@
 // third-party licence file covers exactly what ships (see
 // scripts/third-party-licenses.mjs). Writes out/.licenses/<target>.json.
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /** The package folder a module id belongs to, or null for our own code. */
@@ -15,7 +15,15 @@ export function packageDirOf(id: string): string | null {
   return `${path.slice(0, at)}/node_modules/${name}`
 }
 
-export function bundledPackages(target: string, outRoot = resolve(__dirname, '../../out')): Plugin {
+/**
+ * Package folders are saved relative to the project, so the manifest never
+ * records where the project sits on the build machine (a user folder name).
+ */
+export function relativeToProject(dir: string, projectRoot: string): string {
+  return relative(projectRoot, dir).split('\\').join('/')
+}
+
+export function bundledPackages(target: string, outRoot = resolve(__dirname, '../../out'), projectRoot = resolve(__dirname, '../..')): Plugin {
   return {
     name: 'squashmedia-bundled-packages',
     apply: 'build',
@@ -26,7 +34,7 @@ export function bundledPackages(target: string, outRoot = resolve(__dirname, '..
         // Only modules that made it into the output, not ones tree-shaken away entirely.
         if (info?.isIncluded === false) continue
         const dir = packageDirOf(id)
-        if (dir) dirs.add(dir)
+        if (dir) dirs.add(relativeToProject(dir, projectRoot))
       }
       const folder = join(outRoot, '.licenses')
       mkdirSync(folder, { recursive: true })

@@ -17,6 +17,8 @@
     'out/**/*',
     'package.json',
     '!**/*.map',
+    // Build bookkeeping for the licence file; not needed at run time.
+    '!out/.licenses/**',
   ],
   // Licence texts people can read next to the program, on every platform.
   extraResources: [

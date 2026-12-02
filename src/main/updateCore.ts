@@ -3,7 +3,11 @@
 // Kept free of 'electron' imports so tests can run it against a local server.
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { rename, rm } from 'node:fs/promises'
+import { mkdir, rename, rm } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { Readable, Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 import { compareVersions } from '@shared/versions'
 
 export const OWNER = 'joshov13-dev'
@@ -125,24 +129,23 @@ export async function downloadVerified(o: DownloadOptions): Promise<string> {
     if (!res.ok || !res.body) throw new Error(`The download server answered ${res.status}`)
     const total = Number(res.headers.get('content-length')) || 0
     const hash = createHash('sha256')
-    const out = createWriteStream(part)
     let got = 0
     let last = -1
-    try {
-      const reader = res.body.getReader()
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
+    // Hash and count on the way through. pipeline() turns a write error (no
+    // Downloads folder, a full disk) into a rejection instead of a crash, and
+    // the abort signal ends it on a stall or cancel.
+    const tap = new Transform({
+      transform(chunk: Buffer, _enc, done) {
         arm()
-        hash.update(value)
-        got += value.length
-        if (!out.write(value)) await new Promise<void>((r) => out.once('drain', () => r()))
+        hash.update(chunk)
+        got += chunk.length
         const pct = total ? Math.min(99, Math.floor((got / total) * 100)) : 0
         if (pct !== last) o.onProgress?.((last = pct))
-      }
-    } finally {
-      await new Promise<void>((resolve, reject) => out.end((e?: Error | null) => (e ? reject(e) : resolve())))
-    }
+        done(null, chunk)
+      },
+    })
+    await mkdir(dirname(part), { recursive: true })
+    await pipeline(Readable.fromWeb(res.body as WebReadableStream<Uint8Array>), tap, createWriteStream(part), { signal: controller.signal })
     if (hash.digest('hex') !== o.sha256.toLowerCase()) throw new ChecksumError()
     await rm(o.dest, { force: true })
     await rename(part, o.dest)

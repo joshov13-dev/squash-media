@@ -19,11 +19,11 @@ export function binName(): string {
   return window.api.platform === 'win32' ? 'Recycle Bin' : 'Trash'
 }
 
-/** Keys, what they do, and whether they only apply to Normal view's comparison. */
+/** Keys, what they do, and whether they act on the comparison picture. */
 const SHORTCUTS: Array<[string, string, boolean?]> = [
   ['Ctrl + O', 'Add files'],
   ['Ctrl + Enter', 'Start compressing'],
-  ['Up / Down', 'Move through the queue'],
+  ['Up / Down', 'Move through the list'],
   ['Delete', 'Remove the selected file'],
   ['Mouse wheel', 'Zoom the comparison', true],
   ['Double-click', 'Zoom to 100% and back', true],
