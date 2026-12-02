@@ -134,6 +134,8 @@ describe('never writing over files that are already there', () => {
     await png(src)
     const { done, trashed } = await run([await job(src, 'e', { ...DEFAULT_OUTPUT, mode: 'overwrite' })])
     expect(done.get('e')!.outputPath).toBe(src)
-    expect(trashed).toEqual([src])
+    // The original is set aside under a spare name, then that goes to the bin.
+    expect(trashed).toHaveLength(1)
+    expect(trashed[0]).toMatch(/same\.sqm-original-e\.png$/)
   })
 })

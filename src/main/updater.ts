@@ -78,6 +78,9 @@ export class Updater {
   private async checkWithGitHub(): Promise<void> {
     const res = await net.fetch(`https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': `SquashMedia/${app.getVersion()}` },
+      // Without a limit, a request that never answers leaves the state on
+      // "checking" for good, and every later check returns early.
+      signal: AbortSignal.timeout(20_000),
     })
     if (res.status === 404) {
       this.set({ state: 'none' })
@@ -108,14 +111,17 @@ export class Updater {
       autoUpdater.on('error', (e) => this.set({ state: 'error', error: friendly(e) }))
       this.autoUpdater = autoUpdater
     }
-    const result = await this.autoUpdater.checkForUpdates()
+    const result = await Promise.race([
+      this.autoUpdater.checkForUpdates(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('ETIMEDOUT: the update check took too long')), 30_000).unref()),
+    ])
     if (!result?.isUpdateAvailable && this.state.state === 'checking') this.set({ state: 'none' })
   }
 }
 
 function friendly(e: unknown): string {
   const text = e instanceof Error ? e.message : String(e)
-  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|net::ERR_|getaddrinfo/i.test(text)) return 'Could not reach GitHub. Check the internet connection.'
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|TimeoutError|aborted due to timeout|net::ERR_|getaddrinfo/i.test(text)) return 'Could not reach GitHub. Check the internet connection.'
   if (/rate limit|403/i.test(text)) return 'GitHub is busy. SquashMedia will try again later.'
   return text.split('\n')[0].slice(0, 200)
 }

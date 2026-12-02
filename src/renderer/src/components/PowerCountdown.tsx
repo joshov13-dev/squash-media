@@ -11,7 +11,9 @@ export function PowerCountdown() {
   const whenDone = useSystem((s) => s.whenDone)
   const setWhenDone = useSystem((s) => s.setWhenDone)
   const [left, setLeft] = useState(SECONDS)
-  const armed = finished !== null && whenDone !== 'nothing'
+  // Only after a run that finished by itself, cleanly: never after Stop, and
+  // not when files failed (someone should see what went wrong first).
+  const armed = finished !== null && whenDone !== 'nothing' && finished.failed === 0 && finished.completed > 0
 
   useEffect(() => {
     if (!armed) return

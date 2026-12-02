@@ -9,6 +9,7 @@ import { TERMS_NOTICE } from '@shared/terms'
 import type { MediaFile } from '@shared/types'
 import type { Engine } from '../automation/engine'
 import { goalShortName, OptionError, resolveOptions, type CompressOptions } from '../automation/options'
+import { getPreferences } from '../preferences'
 import { generateImagePreview } from '../services/imageProcessor'
 import { generateVideoPreview } from '../services/videoProcessor'
 import { isAbsolute } from 'node:path'
@@ -296,6 +297,13 @@ export const TOOLS: Tool[] = [
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     run: async (args, engine) => {
       const o = resolveOptions(optionsFrom(args))
+      // The person decides this in the app, not the AI: a model told to by a
+      // malicious web page or file could otherwise replace originals anywhere.
+      if (o.output.mode === 'overwrite' && !args.dry_run && !getPreferences().aiCanReplace) {
+        return fail(
+          'Replacing originals from an AI app is turned off. The user can allow it in SquashMedia: Settings > AI and command line > "Let AI apps replace originals". Until then, use "same-folder" or "folder".',
+        )
+      }
       if (o.output.mode === 'overwrite' && !args.dry_run && args.confirm_replace_originals !== true) {
         return fail(
           'output.mode "replace" puts the compressed copies in place of the originals (which go to the Recycle Bin/Trash). Only do this if the user asked for it, then call again with confirm_replace_originals: true. Otherwise use "same-folder" or "folder".',

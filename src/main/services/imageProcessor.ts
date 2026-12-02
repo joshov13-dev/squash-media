@@ -134,8 +134,16 @@ export async function loadImage(filePath: string, data?: Buffer): Promise<Loaded
   }
 }
 
+/**
+ * Largest picture SquashMedia opens: about 268 megapixels (16383 × 16383),
+ * sharp's own default. Decoding takes about 4 bytes a pixel, and up to four
+ * photos run at once inside the app's main process, so far bigger pictures
+ * could run it out of memory and take every job down with it.
+ */
+export const MAX_INPUT_PIXELS = 16383 * 16383
+
 function openImage(img: LoadedImage): Sharp {
-  return sharp(img.input, { ...img.options, failOn: 'none', limitInputPixels: false })
+  return sharp(img.input, { ...img.options, failOn: 'none', limitInputPixels: MAX_INPUT_PIXELS })
 }
 
 // ---------------------------------------------------------------------------

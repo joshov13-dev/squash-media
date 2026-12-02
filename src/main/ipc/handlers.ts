@@ -1,6 +1,6 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
-import { existsSync } from 'node:fs'
-import { dirname, isAbsolute } from 'node:path'
+import { existsSync, statSync } from 'node:fs'
+import { dirname, extname, isAbsolute } from 'node:path'
 import { IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from '@shared/codecs'
 import { IPC } from '@shared/ipc'
 import type {
@@ -71,6 +71,24 @@ class LatestOnly<Req, Res> {
 function assertPath(p: unknown): string {
   if (typeof p !== 'string' || !isAbsolute(p)) throw new Error('Expected an absolute path')
   return p
+}
+
+/** "Open" only ever opens a folder, a photo or a video, never a program or script. */
+function assertMediaPath(p: unknown): string {
+  const path = assertPath(p)
+  if (statSync(path, { throwIfNoEntry: false })?.isDirectory()) return path
+  const ext = extname(path).toLowerCase()
+  if (!(ext in IMAGE_EXTENSIONS) && !VIDEO_EXTENSIONS.has(ext)) throw new Error('Only folders, photos and videos can be opened from SquashMedia')
+  return path
+}
+
+/** Everything a job carries from the window that names a place on disk. */
+function assertJob(job: JobRequest): void {
+  assertPath(job.filePath)
+  if (job.output?.mode === 'folder' && job.output.folder) assertPath(job.output.folder)
+  if (job.relativeDir && (isAbsolute(job.relativeDir) || job.relativeDir.split(/[\\/]/).includes('..'))) {
+    throw new Error('Expected a subfolder inside the chosen folder')
+  }
 }
 
 export interface IpcServices {
@@ -152,7 +170,7 @@ export function registerIpcHandlers({ queue, history, watcher, updater, terms }:
 
   ipcMain.handle(IPC.previewImage, (_e, req: ImagePreviewRequest) => {
     assertPath(req.filePath)
-    if (req.resultPath && !existsSync(req.resultPath)) req = { ...req, resultPath: undefined }
+    if (req.resultPath && (!isAbsolute(req.resultPath) || !existsSync(req.resultPath))) req = { ...req, resultPath: undefined }
     return req.quick ? quickPreviews.run(req) : fullPreviews.run(req)
   })
 
@@ -179,7 +197,8 @@ export function registerIpcHandlers({ queue, history, watcher, updater, terms }:
   ipcMain.handle(IPC.enqueue, (_e, jobs: JobRequest[]) => {
     // The window holds files back until the terms are accepted; this is the backstop.
     if (terms.state().needed) throw new TermsNotAcceptedError()
-    for (const job of jobs) assertPath(job.filePath)
+    if (!Array.isArray(jobs)) throw new Error('Expected a list of jobs')
+    for (const job of jobs) assertJob(job)
     return queue.enqueue(jobs)
   })
   ipcMain.handle(IPC.getTerms, () => terms.state())
@@ -219,6 +238,6 @@ export function registerIpcHandlers({ queue, history, watcher, updater, terms }:
 
   ipcMain.handle(IPC.revealInFolder, (_e, p: unknown) => shell.showItemInFolder(assertPath(p)))
   ipcMain.handle(IPC.openPath, async (_e, p: unknown) => {
-    await shell.openPath(assertPath(p))
+    await shell.openPath(assertMediaPath(p))
   })
 }

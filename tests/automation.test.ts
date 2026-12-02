@@ -3,6 +3,7 @@ import { readdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { setPreferences } from '../src/main/preferences'
 import { MB } from '@shared/presets'
 import { Engine } from '../src/main/automation/engine'
 import { OptionError, parseSize, resolveOptions } from '../src/main/automation/options'
@@ -108,6 +109,12 @@ describe('MCP server', () => {
   it('refuses to replace originals unless confirmed, and reports mistakes to the model', async () => {
     const before = (await readdir(dir)).sort()
     const originals = await Promise.all(before.map((f) => readFile(join(dir, f))))
+    // Off by default: the person has to allow it in the app first.
+    const blocked = await call('compress_media', { paths: [dir], output: { mode: 'replace' }, confirm_replace_originals: true })
+    expect(blocked.isError).toBe(true)
+    expect(blocked.content[0].text).toMatch(/Let AI apps replace originals/)
+    setPreferences({ aiCanReplace: true })
+    // Allowed in the app, but the model still has to confirm the person asked.
     const replace = await call('compress_media', { paths: [dir], output: { mode: 'replace' } })
     expect(replace.isError).toBe(true)
     expect(replace.content[0].text).toMatch(/confirm_replace_originals/)

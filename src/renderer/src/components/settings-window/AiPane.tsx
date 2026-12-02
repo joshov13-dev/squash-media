@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import type { AiAppStatus, IntegrationsInfo } from '@shared/types'
 import { api } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/cn'
-import { Button } from '../ui/controls'
+import { useSettings } from '@renderer/store/settingsStore'
+import { Button, Toggle } from '../ui/controls'
 import { Group } from './Group'
 
 const EXAMPLES = [
@@ -57,6 +58,8 @@ function AppRow({ app, disabled, onChange }: { app: AiAppStatus; disabled: boole
 }
 
 export function AiPane() {
+  const prefs = useSettings((s) => s.preferences)
+  const setPrefs = useSettings((s) => s.setPreferences)
   const [info, setInfo] = useState<IntegrationsInfo | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -110,6 +113,12 @@ export function AiPane() {
             <AppRow key={a.id} app={a} disabled={busy || !info.supported} onChange={(connect) => void change(a.id, connect)} />
           ))}
         </ul>
+        <Toggle
+          label="Let AI apps replace originals"
+          hint="Off: AI apps can only save new copies. On: they may also swap originals for the compressed copies when you ask (originals go to the bin)."
+          checked={prefs.aiCanReplace}
+          onChange={(aiCanReplace) => setPrefs({ aiCanReplace })}
+        />
         <div className="rounded-lg bg-hover/50 px-3 py-2.5">
           <p className="text-[12px] text-ink-2">Then try asking:</p>
           <ul className="mt-1 space-y-0.5 text-[12px] text-ink-3">

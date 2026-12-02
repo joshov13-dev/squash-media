@@ -3,6 +3,8 @@
 // Runs as plain Node inside the SquashMedia executable (ELECTRON_RUN_AS_NODE=1),
 // so no window opens. The squashmedia / squashmedia.cmd launcher sets that up.
 
+import '../threadpool'
+
 // sharp warns that Electron's Linux build may not match its binaries;
 // SquashMedia ships the matching ones, so the note is just noise. This has to
 // be in place before sharp loads, hence the dynamic import below.

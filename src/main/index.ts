@@ -1,3 +1,4 @@
+import './threadpool'
 import { app, BrowserWindow, dialog, ipcMain, Notification, powerSaveBlocker, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
@@ -9,7 +10,8 @@ import { registerIpcHandlers } from './ipc/handlers'
 import { CalibrationStore } from './services/etaCalculator'
 import { userDataDir, userDataFile } from './appPaths'
 import { flushLogs, logger, setVerboseLogging } from './logger'
-import { getPreferences, onPreferencesChanged, usePreferencesFile } from './preferences'
+import { flushPreferences, getPreferences, onPreferencesChanged, usePreferencesFile } from './preferences'
+import { killAllChildren } from './utils/process'
 import { TermsStore } from './terms'
 import { HistoryStore } from './services/history'
 import { JobQueue } from './services/jobQueue'
@@ -66,7 +68,9 @@ function onQueueStats(stats: QueueStats): void {
     }
     if (wasActive && stats.total > 0) notifyFinished(win, stats)
   }
+  const changed = wasActive !== stats.active
   wasActive = stats.active
+  if (changed) followVisibility()
 }
 
 function notifyFinished(win: BrowserWindow, stats: QueueStats): void {
@@ -87,6 +91,25 @@ function notifyFinished(win: BrowserWindow, stats: QueueStats): void {
     win.focus()
   })
   note.show()
+}
+
+const TRUSTED_HOSTS = ['github.com', 'docs.github.com', 'ffmpeg.org', 'ffmpeg.martin-riedl.de', 'spdx.org']
+
+export function isTrustedLink(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && TRUSTED_HOSTS.includes(u.hostname)
+  } catch {
+    return false
+  }
+}
+
+/** Poll the CPU and graphics card only while the window is on screen or files are being compressed. */
+function followVisibility(): void {
+  if (!monitor) return
+  const visible = !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()
+  if (visible || wasActive) monitor.start()
+  else monitor.stop()
 }
 
 function createWindow(): void {
@@ -113,8 +136,21 @@ function createWindow(): void {
 
   // Started at sign-in: sit in the taskbar so watched folders keep working.
   const hidden = process.argv.includes('--hidden')
-  mainWindow.on('ready-to-show', () => (hidden ? mainWindow?.minimize() : mainWindow?.show()))
+  // Automated checks run the real app with no window on screen and no sound,
+  // so they never take focus from whatever the person is doing.
+  const headless = process.env.SQUASHMEDIA_HEADLESS === '1'
+  if (headless) mainWindow.webContents.setAudioMuted(true)
+  mainWindow.on('ready-to-show', () => {
+    if (headless) return
+    if (hidden) mainWindow?.minimize()
+    else mainWindow?.show()
+  })
   mainWindow.on('focus', () => mainWindow?.flashFrame(false))
+  // The CPU and graphics card readings are only worth taking while someone can see them.
+  mainWindow.on('show', followVisibility)
+  mainWindow.on('hide', followVisibility)
+  mainWindow.on('minimize', followVisibility)
+  mainWindow.on('restore', followVisibility)
 
   // Closing mid-run throws away the files in progress, so ask first.
   mainWindow.on('close', (e) => {
@@ -133,9 +169,11 @@ function createWindow(): void {
     else queue.cancelAll()
   })
 
-  // Never open other windows or navigate away from the app.
+  // Never open other windows or navigate away from the app. Links open in the
+  // browser only for the sites the app actually links to.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//.test(url)) void shell.openExternal(url)
+    if (isTrustedLink(url)) void shell.openExternal(url)
+    else logger.warn('app', 'Blocked a link to an unexpected site', { url })
     return { action: 'deny' }
   })
   mainWindow.webContents.on('will-navigate', (e) => e.preventDefault())
@@ -211,7 +249,10 @@ if (!app.requestSingleInstanceLock()) {
     followPreferences(getPreferences())
     onPreferencesChanged(followPreferences)
     const calibration = new CalibrationStore(userDataFile('eta-calibration.json'))
-    const history = new HistoryStore(userDataFile('history.json'), { trash: (p) => shell.trashItem(p) })
+    const history = new HistoryStore(userDataFile('history.json'), {
+      trash: (p) => shell.trashItem(p),
+      onSaveError: (e) => logger.warn('history', 'Could not save History; will try again', e),
+    })
     queue = new JobQueue({
       getHardware: getHardwareProfile,
       getPreferences,
@@ -244,7 +285,7 @@ if (!app.requestSingleInstanceLock()) {
 
     void getHardwareProfile().then((hw) => {
       monitor = new SystemMonitor(hw.gpus, (load) => send(IPC.systemLoad, load))
-      monitor.start()
+      followVisibility()
     })
 
     // Hold the quit until History and the log are on disk (at most a moment
@@ -258,9 +299,14 @@ if (!app.requestSingleInstanceLock()) {
       queue?.cancelAll()
       monitor?.stop()
       e.preventDefault()
-      const saved = Promise.all([history.flush(), flushLogs()]).catch(() => undefined)
+      const saved = Promise.all([history.flush(), flushLogs(), flushPreferences()]).catch(() => undefined)
       const timeout = new Promise((resolve) => setTimeout(resolve, 1500))
-      void Promise.race([saved, timeout]).then(() => app.quit())
+      void Promise.race([saved, timeout]).then(() => {
+        // Encoders still running would keep their half-written files locked.
+        killAllChildren()
+        queue?.abandonTemps()
+        app.quit()
+      })
     })
 
     app.on('activate', () => {

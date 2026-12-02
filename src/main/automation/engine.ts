@@ -3,6 +3,7 @@
 // model and history as the app.
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { resolveImageFormat } from '@shared/codecs'
 import { formatBytes, formatEta } from '@shared/format'
 import type { HardwareProfile, ImageInfo, JobRequest, JobStatus, JobUpdate, MediaFile, ResolveResult, RunOrigin } from '@shared/types'
@@ -83,7 +84,10 @@ export class Engine {
     applyOwnPriority()
     setVerboseLogging(getPreferences().verboseLogging)
     logger.info('engine', `Started (${origin})`, { version: __APP_VERSION__, platform: process.platform })
-    this.history = new HistoryStore(userDataFile('history.json'), { trash: moveToTrash })
+    this.history = new HistoryStore(userDataFile('history.json'), {
+      trash: moveToTrash,
+      onSaveError: (e) => logger.warn('history', 'Could not save History; will try again', e),
+    })
     this.queue = new JobQueue({
       getHardware: getHardwareProfile,
       getPreferences,
@@ -115,8 +119,10 @@ export class Engine {
   }
 
   private requests(files: MediaFile[], o: ResolvedOptions): JobRequest[] {
-    return files.map((f) => ({
+    return files.map((f, i) => ({
       id: randomUUID(),
+      // {n} counts within this batch, the same in a dry run and the real run.
+      batchIndex: i + 1,
       origin: this.origin,
       filePath: f.filePath,
       relativeDir: f.relativeDir,
@@ -136,12 +142,14 @@ export class Engine {
     // Number clashing names the way a real run does, so the plan matches what gets written.
     const taken = new Set<string>()
     const key = (p: string): string => (process.platform === 'win32' || process.platform === 'darwin' ? p.toLowerCase() : p)
+    // The real run names files from their modified date too ({modified}).
+    const modified = await Promise.all(reqs.map((r) => stat(r.filePath).then((s) => s.mtime, () => undefined)))
     const planned = reqs.map((r, i): PlannedFile => {
       const ext =
         r.type === 'image'
           ? imageOutputExtension(r.filePath, (r.info as ImageInfo).format, resolveImageFormat(o.image.format, (r.info as ImageInfo).format))
           : videoOutputExtension(o.video.container)
-      const out = planOutputPath(r.filePath, ext, o.output, r.relativeDir, { index: i + 1 })
+      const out = planOutputPath(r.filePath, ext, o.output, r.relativeDir, { index: r.batchIndex ?? i + 1, modified: modified[i] })
       const own = out.replacesSource && samePath(out.finalPath, r.filePath)
       const output = own ? out.finalPath : uniquePath(out.finalPath, (p) => taken.has(key(p)) || existsSync(p))
       taken.add(key(output))
