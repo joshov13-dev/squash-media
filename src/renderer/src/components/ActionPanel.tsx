@@ -1,4 +1,4 @@
-import { Feather, FolderOpen, Gem, Mail, MessageCircle, Play, Share2, Shrink, SlidersHorizontal, Square, type LucideIcon } from 'lucide-react'
+import { Feather, FolderOpen, Gem, Mail, MessageCircle, MonitorPlay, Play, Share2, Shrink, SlidersHorizontal, Square, type LucideIcon } from 'lucide-react'
 import { formatBytes } from '@shared/format'
 import { exampleName } from '@shared/naming'
 import { goalDescription, GOALS } from '@shared/presets'
@@ -13,6 +13,7 @@ import { Button, onRadioKeys, Segmented, Tip } from './ui/controls'
 /** Each goal as a tile: an icon and two words. The full explanation is the tooltip. */
 const TILES: Record<string, { icon: LucideIcon; label: string }> = {
   'goal-smaller': { icon: Shrink, label: 'Same look' },
+  'goal-1080p': { icon: MonitorPlay, label: 'Up to 1080p' },
   'goal-share': { icon: Share2, label: 'Share online' },
   'goal-smallest': { icon: Feather, label: 'Smallest' },
   'goal-discord': { icon: MessageCircle, label: 'Discord' },

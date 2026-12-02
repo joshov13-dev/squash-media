@@ -43,7 +43,7 @@ const optionsSchema = {
     type: 'string',
     enum: goalIds,
     description:
-      'Starting point for both photos and videos. smaller: same formats, usually about half the size with little visible difference (default). share: WebP photos up to 2560 px and 1080p30 H.264 videos. smallest: AVIF photos and H.265 1080p video, slowest. discord: everything under 10 MB. email: photos under 2 MB, videos under 20 MB. quality: lossless photos, near-original H.265 video.',
+      'Starting point for both photos and videos. smaller: same formats, usually about half the size with little visible difference (default). 1080p: high-quality H.265 video, anything above 1080p brought down to 1080p, smaller videos keep their size, frame rate and audio kept. share: WebP photos up to 2560 px and 1080p30 H.264 videos. smallest: AVIF photos and H.265 1080p video, slowest. discord: everything under 10 MB. email: photos under 2 MB, videos under 20 MB. quality: lossless photos, near-original H.265 video.',
   },
   photo: {
     type: 'object',

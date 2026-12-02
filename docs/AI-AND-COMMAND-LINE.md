@@ -62,7 +62,7 @@ squashmedia help
 
 | Option | What it does |
 | --- | --- |
-| `--goal` | `smaller` (default), `share`, `smallest`, `discord`, `email` or `quality` |
+| `--goal` | `smaller` (default), `1080p`, `share`, `smallest`, `discord`, `email` or `quality` |
 | `--out <folder>` | Save copies into this folder, keeping subfolders |
 | `--replace` | Replace the originals, which go to the Recycle Bin |
 | `--name <pattern>` | Name pattern, for example `"{date} {name}"` |

@@ -10,7 +10,7 @@ With the default settings most photos and videos from phones and cameras shrink 
 
 | | |
 | --- | --- |
-| **Drop and go** | Files, whole folders and iPhone photos (HEIC). Pick what they're for: same look, sharing online, smallest, Discord, email or best quality. |
+| **Drop and go** | Files, whole folders and iPhone photos (HEIC). Pick what they're for: same look, up to 1080p, sharing online, smallest, Discord, email or best quality. |
 | **See before you save** | Drag across any photo to compare the original with the result, or preview a few seconds of a video. |
 | **Safe by default** | New copies go next to your originals. Replace mode sends originals to the Recycle Bin, and History can undo any run. |
 | **Fast on big piles** | Uses your graphics card for video when it can (NVIDIA, Intel, AMD, Apple), and can watch folders so new files are done for you. |

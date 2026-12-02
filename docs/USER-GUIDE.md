@@ -37,6 +37,7 @@ On the right, under **What are they for?**, click a tile and every photo and vid
 | Tile | When |
 | --- | --- |
 | Same look | You want smaller files with no difference you'd normally notice. Keeps each file's type and picture size. |
+| Up to 1080p | You have a mix of video sizes, like downloads at 480p to 4K, landscape or portrait. Anything bigger than 1080p comes down to 1080p, smaller videos keep their size, and all of them stay high quality. Slower to make. |
 | Share online | Photos and videos are going on a website or social media. |
 | Smallest | Space matters most and you don't mind waiting a bit longer. |
 | Discord | You're posting to Discord without Nitro (under 10 MB). |

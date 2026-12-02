@@ -204,6 +204,20 @@ export const GOALS: Goal[] = [
     videoPresetId: 'vid-standard',
   },
   {
+    // For mixed downloads: anything above 1080p comes down to 1080p (short
+    // side, so 9:16 works too), smaller videos keep their size, and all of
+    // them get a high-quality H.265 encode. Frame rate and audio are kept.
+    id: 'goal-1080p',
+    name: 'Up to 1080p',
+    description: 'Videos bigger than 1080p come down to 1080p and smaller ones keep their size, all at high quality. Photos keep their format and size.',
+    photos: 'Keeps each photo’s format and picture size. Most shrink by half or more with little or no visible difference.',
+    videos: 'Videos bigger than 1080p come down to 1080p. Smaller ones keep their size. All stay high quality, with the same frame rate and sound. Slower to make.',
+    simple: true,
+    image: img({}),
+    video: vid({ codec: 'hevc', crf: 22, preset: 'slow', scale: '1080p', audioCodec: 'copy' }),
+    imagePresetId: 'img-balanced',
+  },
+  {
     id: 'goal-share',
     name: 'Share online',
     description: 'WebP photos up to 2560 px and 1080p videos that play on any phone or browser.',
