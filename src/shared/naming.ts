@@ -46,13 +46,18 @@ export function cleanTemplate(template: string): string {
 /** The file name (without extension) a template produces. Never empty. */
 export function renderName(template: string, ctx: NameContext): string {
   const t = template.trim() || DEFAULT_NAME_TEMPLATE
+  // One pass with a function, so a "$" or "{folder}" inside a real file name
+  // is copied as it is instead of being read as a pattern.
+  const values: Record<string, () => string> = {
+    name: () => ctx.name,
+    folder: () => ctx.folder,
+    date: () => isoDate(ctx.now ?? new Date()),
+    modified: () => isoDate(ctx.modified),
+    n: () => String(ctx.index).padStart(3, '0'),
+    format: () => ctx.format,
+  }
   const out = t
-    .replace(/\{name\}/gi, ctx.name)
-    .replace(/\{folder\}/gi, ctx.folder)
-    .replace(/\{date\}/gi, isoDate(ctx.now ?? new Date()))
-    .replace(/\{modified\}/gi, isoDate(ctx.modified))
-    .replace(/\{n\}/gi, String(ctx.index).padStart(3, '0'))
-    .replace(/\{format\}/gi, ctx.format)
+    .replace(/\{(name|folder|date|modified|n|format)\}/gi, (_m, key: string) => values[key.toLowerCase()]())
     .replace(ILLEGAL, '')
     // Windows drops trailing dots and spaces, which would change the name.
     .replace(/[. ]+$/, '')

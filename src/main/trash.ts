@@ -138,6 +138,19 @@ async function listDirs(dir: string): Promise<string[]> {
   }
 }
 
+// Windows never rewrites a $I file once it is made (each gets a new random
+// name), so each is read once. Undoing a big run used to read every record in
+// the bin again for every file: thousands of reads per file.
+const recycleInfoCache = new Map<string, ReturnType<typeof parseRecycleInfo>>()
+
+async function recycleInfoAt(path: string): Promise<ReturnType<typeof parseRecycleInfo>> {
+  if (recycleInfoCache.has(path)) return recycleInfoCache.get(path)!
+  const info = parseRecycleInfo(await readFile(path).catch(() => Buffer.alloc(0)))
+  if (recycleInfoCache.size > 50_000) recycleInfoCache.clear()
+  recycleInfoCache.set(path, info)
+  return info
+}
+
 async function findWindows(original: TrashedOriginal, roots?: string[]): Promise<TrashHit | null> {
   const drive = parse(resolve(original.path)).root
   // Each user has a folder named after their SID; only our own is readable.
@@ -152,7 +165,7 @@ async function findWindows(original: TrashedOriginal, roots?: string[]): Promise
     }
     for (const name of names) {
       if (!name.startsWith('$I')) continue
-      const info = parseRecycleInfo(await readFile(join(bin, name)).catch(() => Buffer.alloc(0)))
+      const info = await recycleInfoAt(join(bin, name))
       if (!info || !sameWinPath(info.path, original.path)) continue
       const data = join(bin, '$R' + name.slice(2))
       if (!existsSync(data)) continue

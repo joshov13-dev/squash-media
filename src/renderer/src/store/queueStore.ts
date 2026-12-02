@@ -40,6 +40,8 @@ interface QueueState {
   cancel: (id: string) => void
   stopAll: () => void
   applyUpdate: (u: JobUpdate) => void
+  /** Many updates in one change, so the list re-renders once. */
+  applyUpdates: (list: JobUpdate[]) => void
   dismissNotice: () => void
   showNotice: (text: string) => void
   /** Copy a problem report for these jobs (or every failed one) to the clipboard. */
@@ -68,6 +70,12 @@ function resetJob(job: MediaJob): MediaJob {
     startedAt: undefined,
     finishedAt: undefined,
   }
+}
+
+/** Thumbnails are base64 images; drop the ones whose files left the list. */
+function keepThumbnails(thumbnails: Record<string, string>, jobs: MediaJob[]): Record<string, string> {
+  const ids = new Set(jobs.map((j) => j.id))
+  return Object.fromEntries(Object.entries(thumbnails).filter(([id]) => ids.has(id)))
 }
 
 async function loadThumbnails(files: MediaFile[]): Promise<void> {
@@ -144,19 +152,19 @@ export const useQueue = create<QueueState>()((set, get) => ({
       const index = s.jobs.findIndex((j) => j.id === id)
       const jobs = s.jobs.filter((j) => j.id !== id)
       const selectedId = s.selectedId === id ? (jobs[Math.min(index, jobs.length - 1)]?.id ?? null) : s.selectedId
-      return { jobs, selectedId }
+      return { jobs, selectedId, thumbnails: keepThumbnails(s.thumbnails, jobs), held: s.held.filter((h) => h !== id) }
     })
   },
 
   clearFinished: () =>
     set((s) => {
       const jobs = s.jobs.filter((j) => j.status !== 'completed' && j.status !== 'skipped')
-      return { jobs, selectedId: jobs.some((j) => j.id === s.selectedId) ? s.selectedId : (jobs[0]?.id ?? null) }
+      return { jobs, selectedId: jobs.some((j) => j.id === s.selectedId) ? s.selectedId : (jobs[0]?.id ?? null), thumbnails: keepThumbnails(s.thumbnails, jobs) }
     }),
 
   clearAll: () => {
     for (const j of get().jobs) if (ACTIVE.includes(j.status)) void api.cancelJob(j.id)
-    set({ jobs: [], selectedId: null })
+    set({ jobs: [], selectedId: null, thumbnails: {}, held: [] })
   },
 
   requeueFinished: () => set((s) => ({ jobs: s.jobs.map((j) => (FINISHED.includes(j.status) ? resetJob(j) : j)) })),
@@ -220,13 +228,22 @@ export const useQueue = create<QueueState>()((set, get) => ({
   cancel: (id) => void api.cancelJob(id),
 
   stopAll: () => {
+    // Stopping means "not now", so the PC must not sleep or shut down afterwards.
+    useSystem.getState().setWhenDone('nothing')
     void api.cancelAll()
   },
 
-  applyUpdate: (u) =>
+  applyUpdate: (u) => get().applyUpdates([u]),
+
+  applyUpdates: (list) => {
+    if (!list.length) return
+    // Only the newest update per job matters; apply them all in one change.
+    const latest = new Map(list.map((u) => [u.jobId, u]))
+    const now = Date.now()
     set((s) => ({
       jobs: s.jobs.map((j) => {
-        if (j.id !== u.jobId) return j
+        const u = latest.get(j.id)
+        if (!u) return j
         const finished = FINISHED.includes(u.status)
         return {
           ...j,
@@ -237,10 +254,11 @@ export const useQueue = create<QueueState>()((set, get) => ({
           note: u.note ?? j.note,
           error: u.error,
           errorDetail: u.errorDetail,
-          finishedAt: finished ? Date.now() : j.finishedAt,
+          finishedAt: finished ? now : j.finishedAt,
         }
       }),
-    })),
+    }))
+  },
 
   addWatched: async (watchId, paths) => {
     const { preferences, output, video } = useSettings.getState()

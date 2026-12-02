@@ -19,7 +19,7 @@ import {
   type BuildArgsInput,
   type FfmpegProgress,
 } from '../src/main/services/videoProcessor'
-import { hasFfmpeg, makeTestVideo, tempDir } from './helpers'
+import { hasFfmpeg, makeTestVideo, nvencWorks, tempDir } from './helpers'
 
 const info: VideoInfo = {
   kind: 'video',
@@ -271,6 +271,7 @@ describe('ProgressParser', () => {
 
 describe('real encodes', async () => {
   const ok = await hasFfmpeg()
+  const hasWorkingNvenc = ok && (await nvencWorks())
   let dir: string
   let source: string
   let sourceInfo: VideoInfo
@@ -376,8 +377,9 @@ describe('real encodes', async () => {
     expect(vp9Info.audioCodec).toBe('opus')
   })
 
-  it.skipIf(!ok)('falls back to the CPU when the graphics card encoder fails', async () => {
-    // This machine has no NVIDIA card, so NVENC fails for real.
+  it.skipIf(!ok || hasWorkingNvenc)('falls back to the CPU when the graphics card encoder fails', async () => {
+    // Needs a machine without a working NVIDIA encoder, so NVENC fails for real
+    // (CI runners have none). On a machine that has one this test is skipped.
     const out = join(dir, 'fallback.mp4')
     const phases = new Set<string>()
     const r = await encodeVideo({

@@ -1,5 +1,6 @@
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { useEffect, useRef, useState } from 'react'
+import type { JobUpdate } from '@shared/types'
 import { api } from './lib/api'
 import { PowerCountdown } from './components/PowerCountdown'
 import { TopBar } from './components/TopBar'
@@ -12,6 +13,22 @@ import { TermsDialog } from './components/TermsDialog'
 import { useQueue } from './store/queueStore'
 import { useSettings } from './store/settingsStore'
 import { useSystem } from './store/systemStore'
+
+// Progress arrives many times a second per file. Collect it and apply it in
+// one go every 50 ms, so a big batch re-renders the list 20 times a second at
+// most. (A timer rather than animation frames, which stop while minimised.)
+let pendingUpdates: JobUpdate[] = []
+let flushTimer: number | null = null
+function queueUpdate(u: JobUpdate): void {
+  pendingUpdates.push(u)
+  if (flushTimer !== null) return
+  flushTimer = window.setTimeout(() => {
+    flushTimer = null
+    const list = pendingUpdates
+    pendingUpdates = []
+    useQueue.getState().applyUpdates(list)
+  }, 50)
+}
 
 function useBridge(): void {
   useEffect(() => {
@@ -27,7 +44,7 @@ function useBridge(): void {
     // The app can stay open in the background for months; ask again when the six months are up.
     const termsTimer = window.setInterval(() => void api.getTerms().then(useSystem.getState().setTerms), 6 * 60 * 60 * 1000)
     const offs = [
-      api.onJobUpdate((u) => useQueue.getState().applyUpdate(u)),
+      api.onJobUpdate((u) => queueUpdate(u)),
       api.onQueueStats((s) => useSystem.getState().setStats(s)),
       api.onSystemLoad((l) => useSystem.getState().setLoad(l)),
       api.onOpenPaths((paths) => void useQueue.getState().addPaths(paths)),

@@ -48,6 +48,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   keepAwake: true,
   confirmQuit: true,
   checkForUpdates: true,
+  aiCanReplace: false,
   watchFolders: [],
   verboseLogging: false,
 }

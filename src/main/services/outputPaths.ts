@@ -91,3 +91,19 @@ export function uniquePath(path: string, taken: (candidate: string) => boolean):
 export function tempPathFor(finalPath: string, jobId: string): string {
   return join(dirname(finalPath), `.${basename(finalPath)}.sqm-${jobId.slice(0, 8)}.tmp`)
 }
+
+/** Temp files SquashMedia writes; anything matching is safe to clean up after a crash. */
+export const TEMP_FILE_PATTERN = /^\..+\.sqm-[0-9a-z-]{1,8}\.tmp$/i
+
+/**
+ * Where Replace mode sets the original aside for a moment before it goes to
+ * the bin. It keeps its extension so it opens normally if found in the bin.
+ */
+export function setAsidePath(source: string, jobId: string): string {
+  const ext = extname(source)
+  const stem = basename(source, ext)
+  return join(dirname(source), `${stem}.sqm-original-${jobId.slice(0, 8)}${ext}`)
+}
+
+/** What the bin is called on this computer, for messages. */
+export const BIN_NAME = process.platform === 'win32' ? 'Recycle Bin' : 'Trash'
