@@ -36,5 +36,5 @@ function jobLines(job: MediaJob, ctx: ReportContext): string[] {
  */
 export function problemReport(jobs: MediaJob[], ctx: ReportContext): string {
   const sections = jobs.map((j) => jobLines(j, ctx).join('\n'))
-  return ['SquashMedia problem report', ...systemLines(ctx), '', ...sections.flatMap((s) => [s, ''])].join('\n').trim() + '\n'
+  return `${['SquashMedia problem report', ...systemLines(ctx), '', ...sections.flatMap((s) => [s, ''])].join('\n').trim()}\n`
 }

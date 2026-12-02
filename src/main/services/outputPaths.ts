@@ -33,13 +33,7 @@ export interface NamingInput {
   now?: Date
 }
 
-export function planOutputPath(
-  sourcePath: string,
-  outputExt: string,
-  settings: OutputSettings,
-  relativeDir?: string,
-  naming: NamingInput = {},
-): OutputPlan {
+export function planOutputPath(sourcePath: string, outputExt: string, settings: OutputSettings, relativeDir?: string, naming: NamingInput = {}): OutputPlan {
   const dir = dirname(sourcePath)
   const base = basename(sourcePath, extname(sourcePath))
   const named = (template: string): string =>
@@ -58,7 +52,7 @@ export function planOutputPath(
     const candidate = join(folder, name + outputExt)
     if (!samePath(candidate, sourcePath)) return candidate
     const fallback = named(DEFAULT_NAME_TEMPLATE)
-    return join(folder, (fallback === name ? name + '_compressed' : fallback) + outputExt)
+    return join(folder, (fallback === name ? `${name}_compressed` : fallback) + outputExt)
   }
 
   if (settings.mode === 'overwrite') {

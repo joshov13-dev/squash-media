@@ -17,7 +17,7 @@ Security problems go privately, as described in [SECURITY.md](SECURITY.md).
 
 1. Set up the project as described in [docs/DEVELOPING.md](docs/DEVELOPING.md).
 2. Make your change on a branch. Keep it to one thing.
-3. Run `npm run typecheck` and `npm test`. Add a test for anything you fix.
+3. Run `npm run check` (typecheck, lint and tests). `npm run fix` formats the code. Add a test for anything you fix.
 4. If the window looks different, update the screenshots (see "Screenshots" in the developer guide), [docs/USER-GUIDE.md](docs/USER-GUIDE.md) and the in-app Help.
 5. Open a pull request saying what changed and how you checked it.
 

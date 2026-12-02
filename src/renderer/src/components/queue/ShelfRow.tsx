@@ -79,9 +79,7 @@ function FailedTag({ job }: { job: MediaJob }) {
           className="z-50 w-72 space-y-2 rounded-lg border border-line bg-raised p-3 text-[12px] leading-snug text-ink shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)]"
         >
           <p className="font-medium">{job.error ?? 'This file could not be compressed.'}</p>
-          {job.errorDetail && job.errorDetail !== job.error && (
-            <p className="max-h-28 overflow-y-auto break-words text-ink-3 select-text">{job.errorDetail}</p>
-          )}
+          {job.errorDetail && job.errorDetail !== job.error && <p className="max-h-28 overflow-y-auto break-words text-ink-3 select-text">{job.errorDetail}</p>}
           <button
             type="button"
             onClick={() => void copyReport([job.id])}
@@ -142,6 +140,8 @@ export const ShelfRow = memo(function ShelfRow({ job, selected }: { job: MediaJo
   const finished = job.status === 'failed' || job.status === 'cancelled' || job.status === 'completed' || job.status === 'skipped'
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit
+    // biome-ignore lint/a11y/useKeyWithClickEvents: mouse shortcut; the keyboard path is the button inside
     <div
       role="listitem"
       aria-current={selected || undefined}
@@ -171,6 +171,8 @@ export const ShelfRow = memo(function ShelfRow({ job, selected }: { job: MediaJo
       <div className="flex w-[150px] shrink-0 justify-end">
         <StateCell job={job} />
       </div>
+      {/** biome-ignore lint/a11y/noStaticElementInteractions: mouse shortcut; the keyboard path is the button inside */}
+      {/** biome-ignore lint/a11y/useKeyWithClickEvents: mouse shortcut; the keyboard path is the button inside */}
       <div
         className="absolute top-1/2 right-[170px] hidden -translate-y-1/2 items-center gap-0.5 rounded-md border border-line bg-raised p-0.5 shadow-sm group-focus-within:flex group-hover:flex"
         onClick={(e) => e.stopPropagation()}

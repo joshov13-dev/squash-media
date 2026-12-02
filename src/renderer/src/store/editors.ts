@@ -64,8 +64,7 @@ export function useVideoEditor(): Editor<VideoJobConfig> {
     set: (patch) => (own && job ? setOverride(job.id, normaliseVideo(own, { ...own, ...patch })) : setShared(patch)),
     applyPreset: (preset) =>
       own && job ? setOverride(job.id, normaliseVideo(own, { ...preset.config, encoderMode: own.encoderMode })) : applySharedPreset(preset),
-    reset: () =>
-      own && job ? setOverride(job.id, { ...DEFAULT_VIDEO_CONFIG, encoderMode: own.encoderMode }) : resetShared(),
+    reset: () => (own && job ? setOverride(job.id, { ...DEFAULT_VIDEO_CONFIG, encoderMode: own.encoderMode }) : resetShared()),
     setScope: (scope) => job && setOverride(job.id, scope === 'file' ? { ...shared } : undefined),
   }
 }

@@ -37,7 +37,7 @@ export function HelpPopover() {
     'Drag photos or videos onto this window, or use Add files. Whole folders work too.',
     'Pick what they are for on the right. Not sure? Leave it on Same look.',
     'Click a file to compare the original with the compressed version.',
-    'Press Compress. ' + whereFilesGo(output),
+    `Press Compress. ${whereFilesGo(output)}`,
   ]
 
   return (
@@ -60,6 +60,7 @@ export function HelpPopover() {
           <h3 className="font-display text-[14px] font-semibold text-ink">How to use SquashMedia</h3>
           <ol className="mt-3 space-y-2.5">
             {steps.map((step, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed list that never reorders
               <li key={i} className="flex gap-3 leading-relaxed text-ink-2">
                 <span className="num w-3 shrink-0 font-semibold text-ember">{i + 1}</span>
                 <span>{step}</span>
@@ -67,8 +68,7 @@ export function HelpPopover() {
             ))}
           </ol>
           <p className="mt-3 leading-relaxed text-ink-3">
-            Fine-tune has every setting. To give one file its own settings, select it, open Fine-tune and choose “This photo only” or “This video
-            only”.
+            Fine-tune has every setting. To give one file its own settings, select it, open Fine-tune and choose “This photo only” or “This video only”.
           </p>
 
           <h4 className="mt-5 font-display text-[13px] font-semibold text-ink">Keyboard</h4>

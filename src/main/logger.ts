@@ -61,8 +61,7 @@ function formatMeta(meta: unknown): string {
   if (meta === undefined) return ''
   try {
     // Errors stringify to "{}" by default; pull out what matters.
-    const replacer = (_k: string, v: unknown): unknown =>
-      v instanceof Error ? { name: v.name, message: v.message, stack: v.stack } : v
+    const replacer = (_k: string, v: unknown): unknown => (v instanceof Error ? { name: v.name, message: v.message, stack: v.stack } : v)
     return ` ${JSON.stringify(meta, replacer)}`
   } catch {
     return ` ${String(meta)}`
@@ -88,7 +87,9 @@ export function log(level: LogLevel, scope: string, message: string, meta?: unkn
       if (level === 'debug' || level === 'info') {
         const date = today()
         if (cappedDate !== date) {
-          const size = await stat(path).then((s) => s.size).catch(() => 0)
+          const size = await stat(path)
+            .then((s) => s.size)
+            .catch(() => 0)
           if (size > SIZE_CAP_BYTES) cappedDate = date
         }
         if (cappedDate === date) return

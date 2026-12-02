@@ -99,8 +99,8 @@ export function AiPane() {
     <div className="space-y-7">
       <Group title="AI apps">
         <p className="text-[12px] leading-relaxed text-ink-3">
-          Connect an AI app and you can ask it to compress things for you. It runs SquashMedia on this computer, so your photos and videos are
-          never uploaded. The AI only sees file names, sizes and results.
+          Connect an AI app and you can ask it to compress things for you. It runs SquashMedia on this computer, so your photos and videos are never uploaded.
+          The AI only sees file names, sizes and results.
         </p>
         {!info.supported && <p className="rounded-lg bg-hover px-3 py-2.5 text-[12px] leading-relaxed text-ember">{info.problem}</p>}
         {message && (
@@ -150,8 +150,8 @@ export function AiPane() {
 
       <Group title="Command line">
         <p className="text-[12px] leading-relaxed text-ink-3">
-          Compress from a terminal or a script with the <span className="num text-ink-2">squashmedia</span> command. It uses the same goals and
-          settings folder as this window, and its runs show up in History.
+          Compress from a terminal or a script with the <span className="num text-ink-2">squashmedia</span> command. It uses the same goals and settings folder
+          as this window, and its runs show up in History.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant={info.command.installed ? 'raised' : 'primary'} disabled={busy || !info.supported} onClick={() => void install()}>

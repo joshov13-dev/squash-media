@@ -124,7 +124,9 @@ describe('compressImage', () => {
     expect(r.qualityUsed).toBeGreaterThan(1)
     // One step higher quality should no longer fit (or we were already at the top).
     if (r.qualityUsed! < 95) {
-      const higher = await sharp(jpegPath).jpeg({ quality: r.qualityUsed! + 2, mozjpeg: true, progressive: true }).toBuffer()
+      const higher = await sharp(jpegPath)
+        .jpeg({ quality: r.qualityUsed! + 2, mozjpeg: true, progressive: true })
+        .toBuffer()
       expect(higher.length).toBeGreaterThan(target * 0.9)
     }
   })
@@ -145,7 +147,9 @@ describe('compressImage', () => {
 
   it('flattens transparency onto white for JPEG output', async () => {
     const path = join(dir, 'alpha.png')
-    await sharp({ create: { width: 10, height: 10, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toFile(path)
+    await sharp({ create: { width: 10, height: 10, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .png()
+      .toFile(path)
     const r = await compressImage(path, cfg({ format: 'jpeg', quality: 90 }))
     const { data } = await sharp(r.data).raw().toBuffer({ resolveWithObject: true })
     expect(data[0]).toBeGreaterThan(245)

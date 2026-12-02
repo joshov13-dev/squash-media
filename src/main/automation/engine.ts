@@ -80,6 +80,7 @@ export class Engine {
   private listeners = new Set<(u: JobUpdate) => void>()
 
   constructor(private readonly origin: RunOrigin) {
+    // biome-ignore lint/correctness/useHookAtTopLevel: not a React hook, just named use…
     usePreferencesFile(userDataFile('preferences.json'))
     applyOwnPriority()
     setVerboseLogging(getPreferences().verboseLogging)
@@ -143,7 +144,14 @@ export class Engine {
     const taken = new Set<string>()
     const key = (p: string): string => (process.platform === 'win32' || process.platform === 'darwin' ? p.toLowerCase() : p)
     // The real run names files from their modified date too ({modified}).
-    const modified = await Promise.all(reqs.map((r) => stat(r.filePath).then((s) => s.mtime, () => undefined)))
+    const modified = await Promise.all(
+      reqs.map((r) =>
+        stat(r.filePath).then(
+          (s) => s.mtime,
+          () => undefined,
+        ),
+      ),
+    )
     const planned = reqs.map((r, i): PlannedFile => {
       const ext =
         r.type === 'image'
@@ -234,7 +242,7 @@ export class Engine {
     const deadline = Date.now() + ms
     for (;;) {
       const s = this.status(batchId)
-      if (!s || s.state !== 'running' || Date.now() >= deadline) return s
+      if (s?.state !== 'running' || Date.now() >= deadline) return s
       await new Promise<void>((resolve) => {
         const t = setTimeout(done, Math.min(1000, Math.max(0, deadline - Date.now())))
         function done(): void {

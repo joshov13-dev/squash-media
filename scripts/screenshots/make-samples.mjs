@@ -7,7 +7,12 @@ import sharp from 'sharp'
 
 const out = resolve(process.argv[2] ?? 'samples')
 mkdirSync(out, { recursive: true })
-const ffmpeg = join(resolve(import.meta.dirname, '../..'), 'binaries', process.platform === 'win32' ? 'win' : 'linux', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg')
+const ffmpeg = join(
+  resolve(import.meta.dirname, '../..'),
+  'binaries',
+  process.platform === 'win32' ? 'win' : 'linux',
+  process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg',
+)
 
 // Layered hills under a sky: big enough files that compression has something to do.
 function landscape(w, h, sky, hills) {
@@ -16,7 +21,8 @@ function landscape(w, h, sky, hills) {
       const y = h * (0.45 + i * 0.12)
       const amp = h * (0.08 - i * 0.012)
       let d = `M0 ${h} L0 ${y}`
-      for (let x = 0; x <= w; x += w / 24) d += ` Q${x + w / 48} ${y - amp * Math.sin((x / w) * Math.PI * (2 + i))} ${x + w / 24} ${y + amp * 0.3 * Math.cos(x / 97)}`
+      for (let x = 0; x <= w; x += w / 24)
+        d += ` Q${x + w / 48} ${y - amp * Math.sin((x / w) * Math.PI * (2 + i))} ${x + w / 24} ${y + amp * 0.3 * Math.cos(x / 97)}`
       return `<path d="${d} L${w} ${h} Z" fill="${c}"/>`
     })
     .join('')
@@ -43,7 +49,22 @@ for (const [name, src] of [
   ['harbour-clip.mov', 'gradients=size=1280x720:rate=30:speed=0.02'],
 ]) {
   // Long enough that a screenshot can catch it mid-run.
-  execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', `${src}:duration=40`, '-c:v', 'libx264', '-crf', '12', '-pix_fmt', 'yuv420p', join(out, name)])
+  execFileSync(ffmpeg, [
+    '-y',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    `${src}:duration=40`,
+    '-c:v',
+    'libx264',
+    '-crf',
+    '12',
+    '-pix_fmt',
+    'yuv420p',
+    join(out, name),
+  ])
 }
 
 // A download cut short: it opens, then fails part-way, to show a failure.

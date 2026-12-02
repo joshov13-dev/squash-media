@@ -101,7 +101,9 @@ describe('JobQueue', () => {
     await sharp({ create: { width: 900, height: 600, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 120, sigma: 50 } } })
       .jpeg({ quality: 98 })
       .toFile(a)
-    await sharp({ create: { width: 400, height: 300, channels: 3, background: '#336699' } }).png({ compressionLevel: 0 }).toFile(b)
+    await sharp({ create: { width: 400, height: 300, channels: 3, background: '#336699' } })
+      .png({ compressionLevel: 0 })
+      .toFile(b)
     const old = new Date('2020-01-02T03:04:05Z')
     await utimes(a, old, old)
 
@@ -127,7 +129,9 @@ describe('JobQueue', () => {
   it('keeps the original when the result would be larger', async () => {
     const dir = await tempDir()
     const src = join(dir, 'tiny.jpg')
-    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } }).jpeg({ quality: 20 }).toFile(src)
+    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } })
+      .jpeg({ quality: 20 })
+      .toFile(src)
     const outDir = join(dir, 'out')
     const { queue, waitFor } = harness()
     await queue.enqueue([await imageJob(src, 'j', { ...DEFAULT_OUTPUT, mode: 'folder', folder: outDir }, { quality: 100 })])
@@ -141,7 +145,9 @@ describe('JobQueue', () => {
   it('replaces the source in overwrite mode, recycling the original', async () => {
     const dir = await tempDir()
     const src = join(dir, 'photo.png')
-    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#123456' } }).png({ compressionLevel: 0 }).toFile(src)
+    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#123456' } })
+      .png({ compressionLevel: 0 })
+      .toFile(src)
     const { queue, trashed, waitFor } = harness()
     await queue.enqueue([await imageJob(src, 'o', { ...DEFAULT_OUTPUT, mode: 'overwrite' }, { format: 'webp' })])
     const u = (await waitFor(['o'])).get('o')!
@@ -154,7 +160,9 @@ describe('JobQueue', () => {
   it('leaves the original alone in overwrite mode when the result would be larger', async () => {
     const dir = await tempDir()
     const src = join(dir, 'tiny.jpg')
-    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } }).jpeg({ quality: 20 }).toFile(src)
+    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } })
+      .jpeg({ quality: 20 })
+      .toFile(src)
     const before = await readFile(src)
     const { queue, trashed, waitFor } = harness()
     await queue.enqueue([await imageJob(src, 'big', { ...DEFAULT_OUTPUT, mode: 'overwrite' }, { quality: 100 })])
@@ -196,7 +204,9 @@ describe('JobQueue', () => {
   it('reports failures without stopping the queue', async () => {
     const dir = await tempDir()
     const good = join(dir, 'good.png')
-    await sharp({ create: { width: 50, height: 50, channels: 3, background: '#ff0000' } }).png({ compressionLevel: 0 }).toFile(good)
+    await sharp({ create: { width: 50, height: 50, channels: 3, background: '#ff0000' } })
+      .png({ compressionLevel: 0 })
+      .toFile(good)
     const bad = await imageJob(good, 'bad', DEFAULT_OUTPUT)
     bad.filePath = join(dir, 'missing.png')
     const { queue, waitFor } = harness()
@@ -210,9 +220,13 @@ describe('JobQueue', () => {
   it('skips files whose output already exists when resuming', async () => {
     const dir = await tempDir()
     const src = join(dir, 'done.png')
-    await sharp({ create: { width: 120, height: 80, channels: 3, background: '#445566' } }).png({ compressionLevel: 0 }).toFile(src)
+    await sharp({ create: { width: 120, height: 80, channels: 3, background: '#445566' } })
+      .png({ compressionLevel: 0 })
+      .toFile(src)
     const earlier = join(dir, 'done_compressed.png')
-    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).png().toFile(earlier)
+    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } })
+      .png()
+      .toFile(earlier)
     const before = await readFile(earlier)
 
     const { queue, waitFor } = harness({ skipExisting: true })
@@ -234,7 +248,9 @@ describe('JobQueue', () => {
   it('keeps videos that are already under the target size', async () => {
     const dir = await tempDir()
     const src = join(dir, 'small.mp4')
-    await sharp({ create: { width: 8, height: 8, channels: 3, background: '#000' } }).png().toFile(src)
+    await sharp({ create: { width: 8, height: 8, channels: 3, background: '#000' } })
+      .png()
+      .toFile(src)
     const { queue, waitFor } = harness()
     await queue.enqueue([
       {
@@ -242,7 +258,24 @@ describe('JobQueue', () => {
         filePath: src,
         type: 'video',
         sizeBytes: (await stat(src)).size,
-        info: { kind: 'video', container: 'mov', durationSeconds: 5, width: 640, height: 360, fps: 30, totalFrames: 150, videoCodec: 'h264', pixelFormat: 'yuv420p', bitDepth: 8, bitrateKbps: 1, audioCodec: null, audioChannels: null, audioBitrateKbps: null, audioStreams: 0, subtitleStreams: 0 },
+        info: {
+          kind: 'video',
+          container: 'mov',
+          durationSeconds: 5,
+          width: 640,
+          height: 360,
+          fps: 30,
+          totalFrames: 150,
+          videoCodec: 'h264',
+          pixelFormat: 'yuv420p',
+          bitDepth: 8,
+          bitrateKbps: 1,
+          audioCodec: null,
+          audioChannels: null,
+          audioBitrateKbps: null,
+          audioStreams: 0,
+          subtitleStreams: 0,
+        },
         videoConfig: { ...DEFAULT_VIDEO_CONFIG, rateControl: 'targetSize', targetMaxSizeBytes: 10 * 1024 * 1024 },
         output: DEFAULT_OUTPUT,
       },
@@ -272,7 +305,12 @@ describe('JobQueue', () => {
     await waitFor(['va', 'vb'])
     // Both were processing before either finished.
     const firstDone = updates.findIndex((u) => u.status === 'completed')
-    const processingBefore = new Set(updates.slice(0, firstDone).filter((u) => u.status === 'processing').map((u) => u.jobId))
+    const processingBefore = new Set(
+      updates
+        .slice(0, firstDone)
+        .filter((u) => u.status === 'processing')
+        .map((u) => u.jobId),
+    )
     expect(processingBefore).toEqual(new Set(['va', 'vb']))
   })
 
@@ -311,7 +349,12 @@ describe('output naming in a run', () => {
     expect(uniquePath(join('/o', 'b.webp'), (p) => taken.has(p))).toBe(join('/o', 'b.webp'))
     const plan = planOutputPath(join('/in', 'Trip', 'Day1', 'x.jpg'), '.jpg', { ...DEFAULT_OUTPUT, mode: 'folder', folder: '/out' }, join('Trip', 'Day1'))
     expect(plan.finalPath).toBe(join('/out', 'Trip', 'Day1', 'x.jpg'))
-    const flat = planOutputPath(join('/in', 'Trip', 'Day1', 'x.jpg'), '.jpg', { ...DEFAULT_OUTPUT, mode: 'folder', folder: '/out', keepFolderStructure: false }, join('Trip', 'Day1'))
+    const flat = planOutputPath(
+      join('/in', 'Trip', 'Day1', 'x.jpg'),
+      '.jpg',
+      { ...DEFAULT_OUTPUT, mode: 'folder', folder: '/out', keepFolderStructure: false },
+      join('Trip', 'Day1'),
+    )
     expect(flat.finalPath).toBe(join('/out', 'x.jpg'))
   })
 
@@ -319,13 +362,14 @@ describe('output naming in a run', () => {
     const dir = await tempDir()
     const png = join(dir, 'pic.png')
     const jpg = join(dir, 'pic.jpg')
-    await sharp({ create: { width: 200, height: 100, channels: 3, background: '#335577' } }).png({ compressionLevel: 0 }).toFile(png)
-    await sharp({ create: { width: 200, height: 100, channels: 3, background: '#775533' } }).jpeg({ quality: 100 }).toFile(jpg)
+    await sharp({ create: { width: 200, height: 100, channels: 3, background: '#335577' } })
+      .png({ compressionLevel: 0 })
+      .toFile(png)
+    await sharp({ create: { width: 200, height: 100, channels: 3, background: '#775533' } })
+      .jpeg({ quality: 100 })
+      .toFile(jpg)
     const { queue, waitFor } = harness()
-    await queue.enqueue([
-      await imageJob(png, 'p', DEFAULT_OUTPUT, { format: 'webp' }),
-      await imageJob(jpg, 'j', DEFAULT_OUTPUT, { format: 'webp' }),
-    ])
+    await queue.enqueue([await imageJob(png, 'p', DEFAULT_OUTPUT, { format: 'webp' }), await imageJob(jpg, 'j', DEFAULT_OUTPUT, { format: 'webp' })])
     const done = await waitFor(['p', 'j'])
     const outputs = [done.get('p')!.outputPath, done.get('j')!.outputPath].sort()
     expect(outputs).toEqual([join(dir, 'pic_compressed (2).webp'), join(dir, 'pic_compressed.webp')])
@@ -356,14 +400,22 @@ describe('adding folders', () => {
     const trip = join(dir, 'Trip')
     await mkdir(join(trip, 'Day1'), { recursive: true })
     await mkdir(join(trip, 'node_modules'), { recursive: true })
-    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).jpeg().toFile(join(trip, 'top.jpg'))
-    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).jpeg().toFile(join(trip, 'Day1', 'a.jpg'))
-    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).jpeg().toFile(join(trip, 'node_modules', 'skip.jpg'))
+    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } })
+      .jpeg()
+      .toFile(join(trip, 'top.jpg'))
+    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } })
+      .jpeg()
+      .toFile(join(trip, 'Day1', 'a.jpg'))
+    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } })
+      .jpeg()
+      .toFile(join(trip, 'node_modules', 'skip.jpg'))
     await writeFile(join(trip, 'code.ts'), 'export const x = 1\n')
     await writeFile(join(trip, 'notes.txt'), 'hello')
 
     const loose = join(dir, 'loose.jpg')
-    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).jpeg().toFile(loose)
+    await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } })
+      .jpeg()
+      .toFile(loose)
 
     const { files, rejected } = await resolveMedia([trip, loose])
     const byName = Object.fromEntries(files.map((f) => [f.fileName, f.relativeDir]))

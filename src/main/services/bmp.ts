@@ -126,7 +126,7 @@ export function decodeBmp(buf: Buffer): DecodedBmp {
   }
 
   const stride = Math.floor((bpp * width + 31) / 32) * 4
-  let usesAlpha = masks?.a.max ? true : false
+  let usesAlpha = !!masks?.a.max
   let anyAlpha = false
 
   for (let y = 0; y < height; y++) {
@@ -182,13 +182,7 @@ export function decodeBmp(buf: Buffer): DecodedBmp {
   return finish(out, width, height, usesAlpha)
 }
 
-function decodeRle(
-  buf: Buffer,
-  offset: number,
-  height: number,
-  four: boolean,
-  setIndex: (x: number, y: number, i: number) => void,
-): void {
+function decodeRle(buf: Buffer, offset: number, height: number, four: boolean, setIndex: (x: number, y: number, i: number) => void): void {
   let x = 0
   let y = 0
   let p = offset

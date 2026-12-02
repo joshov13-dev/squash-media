@@ -23,7 +23,9 @@ describe('HEIC helpers', () => {
   })
 
   it('adds an eXIf chunk libvips can read', async () => {
-    const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#808080' } }).png().toBuffer()
+    const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#808080' } })
+      .png()
+      .toBuffer()
     const withExif = addPngExif(png, makeTestExif(1, 'ChunkTest'))
     const meta = await sharp(withExif).metadata()
     expect(meta.exif?.includes(Buffer.from('ChunkTest'))).toBe(true)

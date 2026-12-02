@@ -17,7 +17,8 @@ const RULES: Rule[] = [
   },
   {
     test: /stopped responding \(no progress/i,
-    message: 'FFmpeg stopped responding, so this file was stopped. If it was on a network drive, copy it to this computer first. Otherwise try the CPU encoder.',
+    message:
+      'FFmpeg stopped responding, so this file was stopped. If it was on a network drive, copy it to this computer first. Otherwise try the CPU encoder.',
   },
   {
     test: /spawn .*(ffmpeg|ffprobe).* ENOENT|need FFmpeg, which could not be found/i,

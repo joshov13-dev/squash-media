@@ -46,6 +46,7 @@ export function HardwarePopover({ children }: { children: ReactNode }) {
                 </Row>
                 <Row label="Memory">{hw.totalMemoryGB} GB</Row>
                 {hw.gpus.map((g, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: fixed list that never reorders
                   <Row key={i} label={i === 0 ? 'Graphics' : ''}>
                     {g.model}
                     {g.vramMB ? ` · ${Math.round(g.vramMB / 1024)} GB` : ''}
@@ -59,9 +60,7 @@ export function HardwarePopover({ children }: { children: ReactNode }) {
               <div>
                 <h4 className="mb-1.5 font-display text-[13px] font-semibold text-ink">Video encoders</h4>
                 {!hw.ffmpegAvailable ? (
-                  <p className="leading-relaxed text-brick">
-                    {FFMPEG_MISSING}
-                  </p>
+                  <p className="leading-relaxed text-brick">{FFMPEG_MISSING}</p>
                 ) : (
                   <table className="w-full">
                     <thead>

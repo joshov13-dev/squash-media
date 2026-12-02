@@ -31,7 +31,13 @@ function TargetSize({ image, setImage }: { image: ImageJobConfig; setImage: (pat
     <Field label="Maximum file size" hint="Finds the highest quality that fits, then shrinks the image if it still does not. Metadata is always removed.">
       <div className="flex gap-2">
         <div className="flex-1">
-          <NumberInput ariaLabel="Maximum size" value={value} min={1} step={inMb ? 0.5 : 10} onChange={(v) => setImage({ targetMaxSizeBytes: Math.max(1, Math.round(v * unit)) })} />
+          <NumberInput
+            ariaLabel="Maximum size"
+            value={value}
+            min={1}
+            step={inMb ? 0.5 : 10}
+            onChange={(v) => setImage({ targetMaxSizeBytes: Math.max(1, Math.round(v * unit)) })}
+          />
         </div>
         <Segmented
           className="w-28"
@@ -113,7 +119,12 @@ export function ImageSettings() {
         {image.mode === 'lossless' && <p className="text-[12px] leading-relaxed text-ink-3">{LOSSLESS_HINTS[image.format]}</p>}
         {image.mode === 'targetSize' && <TargetSize image={image} setImage={setImage} />}
         {showProgressive && image.mode !== 'lossless' && (
-          <Toggle label="Progressive JPEG" hint="Loads in passes on the web; often slightly smaller." checked={image.progressive} onChange={(progressive) => setImage({ progressive })} />
+          <Toggle
+            label="Progressive JPEG"
+            hint="Loads in passes on the web; often slightly smaller."
+            checked={image.progressive}
+            onChange={(progressive) => setImage({ progressive })}
+          />
         )}
       </Section>
 
@@ -144,9 +155,23 @@ export function ImageSettings() {
         {image.resize.mode === 'fit' && (
           <Field label="Longest edges" hint="Keeps the aspect ratio. Smaller images are left alone.">
             <div className="flex items-center gap-2">
-              <NumberInput ariaLabel="Maximum width" value={image.resize.maxWidth} min={1} max={65535} suffix="W" onChange={(maxWidth) => setResize({ maxWidth: Math.round(maxWidth) })} />
+              <NumberInput
+                ariaLabel="Maximum width"
+                value={image.resize.maxWidth}
+                min={1}
+                max={65535}
+                suffix="W"
+                onChange={(maxWidth) => setResize({ maxWidth: Math.round(maxWidth) })}
+              />
               <span className="text-ink-3">×</span>
-              <NumberInput ariaLabel="Maximum height" value={image.resize.maxHeight} min={1} max={65535} suffix="H" onChange={(maxHeight) => setResize({ maxHeight: Math.round(maxHeight) })} />
+              <NumberInput
+                ariaLabel="Maximum height"
+                value={image.resize.maxHeight}
+                min={1}
+                max={65535}
+                suffix="H"
+                onChange={(maxHeight) => setResize({ maxHeight: Math.round(maxHeight) })}
+              />
             </div>
           </Field>
         )}

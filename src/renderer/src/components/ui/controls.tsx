@@ -37,12 +37,7 @@ export function Button({
   )
 }
 
-export function IconButton({
-  label,
-  className,
-  children,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+export function IconButton({ label, className, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <Tip label={label}>
       <button
@@ -93,8 +88,6 @@ export interface SegmentOption<T extends string> {
   hint?: string
 }
 
-
-
 /**
  * Arrow keys for a radio group, as screen readers and keyboard users expect:
  * Left/Up and Right/Down move the choice and the focus together.
@@ -105,7 +98,7 @@ export function onRadioKeys(e: React.KeyboardEvent<HTMLElement>): void {
   if (!step) return
   const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')]
   if (!radios.length) return
-  const at = radios.findIndex((r) => r === document.activeElement)
+  const at = radios.indexOf(document.activeElement as HTMLButtonElement)
   const next = radios[(at + step + radios.length) % radios.length]
   e.preventDefault()
   e.stopPropagation()
@@ -128,6 +121,8 @@ export function Segmented<T extends string>({
       {options.map((o) => {
         const active = o.value === value
         const button = (
+          // biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit
+          // biome-ignore lint/correctness/useJsxKeyInIterable: false positive: the key is on the wrapper returned below
           <button
             type="button"
             role="radio"
@@ -145,6 +140,7 @@ export function Segmented<T extends string>({
         )
         // Every option sits in an equal-width cell; the cell also lets
         // tooltips work on disabled buttons.
+        // biome-ignore lint/correctness/useJsxKeyInIterable: false positive: the key is on the wrapper returned below
         const cell = <span className="flex min-w-0 flex-1">{button}</span>
         return o.hint ? (
           <Tip key={o.value} label={o.hint}>
@@ -194,12 +190,7 @@ export function Slider({
       aria-label={ariaLabel}
     >
       <RadixSlider.Track className="relative h-1 grow overflow-hidden rounded-full bg-press">
-        {band && (
-          <span
-            className="absolute inset-y-0 bg-ember-3"
-            style={{ left: `${pct(band[0])}%`, width: `${pct(band[1]) - pct(band[0])}%` }}
-          />
-        )}
+        {band && <span className="absolute inset-y-0 bg-ember-3" style={{ left: `${pct(band[0])}%`, width: `${pct(band[1]) - pct(band[0])}%` }} />}
         <RadixSlider.Range className="absolute h-full rounded-full bg-ember-2" />
       </RadixSlider.Track>
       <RadixSlider.Thumb className="block h-3.5 w-3.5 rounded-full bg-ink shadow-[0_1px_3px_rgba(0,0,0,0.5)] transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-ember" />
@@ -263,6 +254,7 @@ export function Toggle({
   disabled?: boolean
 }) {
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the label wraps the switch passed in as a child
     <label className={cn('flex cursor-pointer items-start justify-between gap-3 py-1', disabled && 'cursor-not-allowed opacity-40')}>
       <span className="min-w-0">
         <span className="block text-ink">{label}</span>
@@ -446,7 +438,10 @@ export function ProgressBar({ value, indeterminate, className }: { value: number
       {indeterminate ? (
         <div className="absolute inset-y-0 w-1/3 rounded-full bg-ember-2 motion-safe:[animation:sweep_1.2s_ease-in-out_infinite]" />
       ) : (
-        <div className="absolute inset-y-0 left-0 rounded-full bg-ember-2 transition-[width] duration-300" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-ember-2 transition-[width] duration-300"
+          style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+        />
       )}
     </div>
   )

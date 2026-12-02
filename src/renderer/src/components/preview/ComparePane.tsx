@@ -49,6 +49,7 @@ export function ComparePane({
   }, [])
 
   // Reset the view for a different file.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again on purpose when the file or dialog changes
   useEffect(() => {
     setZoom(null)
     setOffset({ x: 0, y: 0 })
@@ -158,6 +159,7 @@ export function ComparePane({
   const cursor = dragging === 'pan' ? 'cursor-grabbing' : zoomed ? 'cursor-grab' : comparing ? 'cursor-col-resize' : 'cursor-default'
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: mouse shortcut; the keyboard path is the button inside
     <div
       ref={ref}
       className={cn('relative h-full w-full touch-none overflow-hidden', cursor)}
@@ -212,22 +214,44 @@ export function ComparePane({
 
       {/* Zoom controls */}
       {(beforeUrl || afterUrl) && !overlay && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: mouse shortcut; the keyboard path is the button inside
         <div
           className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-lg bg-raised p-0.5 text-[12px] text-ink-2 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)]"
           onPointerDown={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
         >
-          <button type="button" className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', !zoomed && 'bg-hover text-ink')} onClick={() => { setZoom(null); setOffset({ x: 0, y: 0 }) }}>
+          <button
+            type="button"
+            className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', !zoomed && 'bg-hover text-ink')}
+            onClick={() => {
+              setZoom(null)
+              setOffset({ x: 0, y: 0 })
+            }}
+          >
             Fit
           </button>
-          <button type="button" className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', zoom === 1 && 'bg-hover text-ink')} onClick={() => zoomAt(1, box.w / 2, box.h / 2)}>
+          <button
+            type="button"
+            className={cn('h-7 rounded-md px-2 hover:bg-hover hover:text-ink', zoom === 1 && 'bg-hover text-ink')}
+            onClick={() => zoomAt(1, box.w / 2, box.h / 2)}
+          >
             100%
           </button>
-          <button type="button" aria-label="Zoom out" className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink" onClick={() => zoomAt(scale / 1.5, box.w / 2, box.h / 2)}>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink"
+            onClick={() => zoomAt(scale / 1.5, box.w / 2, box.h / 2)}
+          >
             <Minus size={14} />
           </button>
           <span className="num w-12 text-center text-ink">{Math.round(scale * 100)}%</span>
-          <button type="button" aria-label="Zoom in" className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink" onClick={() => zoomAt(scale * 1.5, box.w / 2, box.h / 2)}>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-hover hover:text-ink"
+            onClick={() => zoomAt(scale * 1.5, box.w / 2, box.h / 2)}
+          >
             <Plus size={14} />
           </button>
         </div>

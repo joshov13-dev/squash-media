@@ -7,6 +7,8 @@ SquashMedia is a desktop app (Electron, React 19, TypeScript, Tailwind v4) that 
 ```bash
 npm ci                       # install
 npm run fetch:ffmpeg         # pinned FFmpeg into binaries/ (needed for video tests and builds)
+npm run check                # typecheck + lint + tests (under 30 s)
+npm run fix                  # format and apply safe lint fixes
 npm run typecheck
 npm test                     # vitest, headless
 npm run build                # electron-vite build + THIRD_PARTY_LICENSES.txt
@@ -14,7 +16,7 @@ npm run dist:dir             # unpacked app in release/<version>/ (fast local ch
 npm run dist:win             # installer + portable exe (dist:mac, dist:linux for the others)
 ```
 
-Run `typecheck` and `test` before every commit. Code layout, environment variables and release steps are in [docs/DEVELOPING.md](docs/DEVELOPING.md).
+Run `npm run check` before every commit. Biome formats on save in VS Code; `npm run fix` does the same from the command line. Formatting-only commits go in `.git-blame-ignore-revs`. Code layout, environment variables and release steps are in [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
 ## Hard rules
 

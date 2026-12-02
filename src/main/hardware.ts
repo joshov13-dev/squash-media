@@ -1,14 +1,7 @@
 import os from 'node:os'
 import si from 'systeminformation'
 import { ENCODER_NAMES } from '@shared/codecs'
-import type {
-  EncoderMode,
-  GpuInfo,
-  GpuVendor,
-  HardwareEncoderMode,
-  HardwareProfile,
-  VideoCodec,
-} from '@shared/types'
+import type { EncoderMode, GpuInfo, GpuVendor, HardwareEncoderMode, HardwareProfile, VideoCodec } from '@shared/types'
 import { getBinaryPaths } from './binaries'
 import { runProcess } from './utils/process'
 
@@ -38,7 +31,7 @@ export function detectVendor(vendor: string, model: string): GpuVendor {
 export function computePerformanceScore(logicalCores: number, boostGHz: number): number {
   const threads = Math.max(1, logicalCores)
   const ghz = boostGHz > 0.5 ? boostGHz : 3
-  const score = Math.pow(threads / 8, 0.85) * (ghz / 4)
+  const score = (threads / 8) ** 0.85 * (ghz / 4)
   return Math.round(Math.max(0.1, score) * 100) / 100
 }
 
@@ -130,17 +123,11 @@ export async function detectHardware(): Promise<HardwareProfile> {
   const cpus = os.cpus()
   const logicalCores = cpus.length || 1
 
-  const [cpu, gpus, ffmpegVersion, encoders] = await Promise.all([
-    si.cpu().catch(() => null),
-    readGpus(),
-    readFfmpegVersion(ffmpeg),
-    listEncoders(ffmpeg),
-  ])
+  const [cpu, gpus, ffmpegVersion, encoders] = await Promise.all([si.cpu().catch(() => null), readGpus(), readFfmpegVersion(ffmpeg), listEncoders(ffmpeg)])
 
   const baseClockGHz = cpu?.speed || (cpus[0]?.speed ?? 0) / 1000 || 0
   const boostClockGHz = cpu?.speedMax || baseClockGHz
-  const cpuModel =
-    [cpu?.manufacturer, cpu?.brand].filter(Boolean).join(' ').trim() || cpus[0]?.model?.trim() || 'Unknown CPU'
+  const cpuModel = [cpu?.manufacturer, cpu?.brand].filter(Boolean).join(' ').trim() || cpus[0]?.model?.trim() || 'Unknown CPU'
 
   // Only test GPU encoders whose vendor is present. If GPU detection failed
   // entirely, test everything that was compiled in.

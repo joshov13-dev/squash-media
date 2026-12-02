@@ -268,7 +268,8 @@ function plainNotes(notes: unknown): string | undefined {
 function friendly(e: unknown): string {
   const text = e instanceof Error ? e.message : String(e)
   if (/checksum/i.test(text)) return text
-  if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|TimeoutError|aborted due to timeout|net::ERR_|getaddrinfo/i.test(text)) return 'Could not reach GitHub. Check the internet connection.'
+  if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|TimeoutError|aborted due to timeout|net::ERR_|getaddrinfo/i.test(text))
+    return 'Could not reach GitHub. Check the internet connection.'
   if (/rate limit|403/i.test(text)) return 'GitHub is busy. SquashMedia will try again later.'
   if (/answered 404/i.test(text)) return 'The new version is not ready to download yet. Try again later.'
   if (/ENOSPC/i.test(text)) return 'There is not enough free space in the Downloads folder.'

@@ -55,6 +55,7 @@ export function UpdateBanner() {
   }
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit
     <div role="region" aria-label="Update" className="shrink-0 border-b border-line bg-panel">
       <div className="flex h-11 items-center gap-3 px-4 text-[13px]">
         <p className="min-w-0 truncate text-ink">
@@ -90,7 +91,9 @@ export function UpdateBanner() {
         </IconButton>
       </div>
       {notesOpen && u.notes && (
-        <p className="max-h-40 overflow-y-auto border-t border-line px-4 py-3 text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2 select-text">{u.notes}</p>
+        <p className="max-h-40 overflow-y-auto border-t border-line px-4 py-3 text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2 select-text">
+          {u.notes}
+        </p>
       )}
     </div>
   )

@@ -3,8 +3,6 @@
 import { CODECS, ENCODER_LABELS, ENCODER_NAMES, pickEncoderMode, SCALE_HEIGHTS } from '@shared/codecs'
 import type { AudioMode, EncoderMode, HardwareProfile, VideoContainer, VideoInfo, VideoJobConfig, VideoSpeedPreset } from '@shared/types'
 
-
-
 // ---------------------------------------------------------------------------
 // Planning
 // ---------------------------------------------------------------------------
@@ -79,12 +77,7 @@ export function resolveEncoder(config: VideoJobConfig, hw: Pick<HardwareProfile,
 }
 
 /** Video bitrate (kbps) that lands the whole file under `targetBytes`. */
-export function computeTargetBitrate(
-  durationSeconds: number,
-  targetBytes: number,
-  audioKbps: number,
-  audioStreams: number,
-): number {
+export function computeTargetBitrate(durationSeconds: number, targetBytes: number, audioKbps: number, audioStreams: number): number {
   if (durationSeconds <= 0) return 1000
   // Keep ~4% back for container overhead and encoder overshoot.
   const totalKbps = (targetBytes * 8 * 0.96) / 1000 / durationSeconds

@@ -9,7 +9,7 @@ const win: LaunchSpec = {
 }
 const mac: LaunchSpec = {
   command: '/Applications/SquashMedia.app/Contents/MacOS/SquashMedia',
-  args: ["/Applications/SquashMedia.app/Contents/Resources/app.asar/out/main/cli.js", 'mcp'],
+  args: ['/Applications/SquashMedia.app/Contents/Resources/app.asar/out/main/cli.js', 'mcp'],
   env: { ELECTRON_RUN_AS_NODE: '1' },
 }
 
@@ -35,7 +35,7 @@ describe('AI app settings', () => {
     expect(isConnected(JSON.stringify(removed), 'mcpServers')).toBe(false)
   })
 
-  it('creates a new file and handles VS Code\'s own format', () => {
+  it("creates a new file and handles VS Code's own format", () => {
     expect(JSON.parse(addServer(null, 'mcpServers', mac)).mcpServers.squashmedia.command).toBe(mac.command)
     const vs = JSON.parse(addServer('\uFEFF{}', 'vscode', mac))
     expect(vs.servers.squashmedia).toMatchObject({ type: 'stdio', command: mac.command })
@@ -63,9 +63,7 @@ describe('AI app settings', () => {
   })
 
   it('builds commands and launchers that survive spaces in paths', () => {
-    expect(claudeCodeCommand(win, 'win32')).toBe(
-      `claude mcp add --scope user -e ELECTRON_RUN_AS_NODE=1 squashmedia -- "${win.command}" "${win.args[0]}" mcp`,
-    )
+    expect(claudeCodeCommand(win, 'win32')).toBe(`claude mcp add --scope user -e ELECTRON_RUN_AS_NODE=1 squashmedia -- "${win.command}" "${win.args[0]}" mcp`)
     const cmd = launcherScript(win, 'win32')
     expect(cmd).toContain('set ELECTRON_RUN_AS_NODE=1')
     expect(cmd).toContain(`"${win.command}" "${win.args[0]}" %*`)

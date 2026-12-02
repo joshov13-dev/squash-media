@@ -103,7 +103,14 @@ export function VideoSettings() {
         >
           <Segmented value={encoderValue} onChange={(encoderMode) => setVideo({ encoderMode })} options={encoderOptions} />
         </Field>
-        <Field label="Speed" hint={hwEncoder ? 'The graphics card is fast at every setting; slower gives slightly better quality.' : 'Slower presets squeeze harder at the same quality.'}>
+        <Field
+          label="Speed"
+          hint={
+            hwEncoder
+              ? 'The graphics card is fast at every setting; slower gives slightly better quality.'
+              : 'Slower presets squeeze harder at the same quality.'
+          }
+        >
           <Segmented
             value={video.preset}
             onChange={(preset) => setVideo({ preset })}
@@ -133,7 +140,14 @@ export function VideoSettings() {
             value={video.crf}
             hint={`Lower means better quality and bigger files. ${spec.sweetSpot[0]} to ${spec.sweetSpot[1]} is the sweet spot for ${spec.label}.`}
           >
-            <Slider ariaLabel="Constant rate factor" value={video.crf} min={spec.crfMin} max={spec.crfMax} band={spec.sweetSpot} onChange={(crf) => setVideo({ crf })} />
+            <Slider
+              ariaLabel="Constant rate factor"
+              value={video.crf}
+              min={spec.crfMin}
+              max={spec.crfMax}
+              band={spec.sweetSpot}
+              onChange={(crf) => setVideo({ crf })}
+            />
           </Field>
         )}
         {video.rateControl === 'targetSize' && (
@@ -162,13 +176,23 @@ export function VideoSettings() {
         )}
         {video.rateControl === 'bitrate' && (
           <Field label="Average video bitrate">
-            <NumberInput ariaLabel="Bitrate" value={video.targetBitrateKbps} min={100} max={200000} step={100} suffix="kbps" onChange={(v) => setVideo({ targetBitrateKbps: Math.round(v) })} />
+            <NumberInput
+              ariaLabel="Bitrate"
+              value={video.targetBitrateKbps}
+              min={100}
+              max={200000}
+              step={100}
+              suffix="kbps"
+              onChange={(v) => setVideo({ targetBitrateKbps: Math.round(v) })}
+            />
           </Field>
         )}
         {video.rateControl !== 'crf' && (
           <Toggle
             label="Two-pass encoding"
-            hint={twoPassPossible ? 'Analyses the video first so the bitrate goes where it is needed.' : 'Graphics card and AV1 encoders do a single pass here.'}
+            hint={
+              twoPassPossible ? 'Analyses the video first so the bitrate goes where it is needed.' : 'Graphics card and AV1 encoders do a single pass here.'
+            }
             checked={video.twoPass && twoPassPossible}
             disabled={!twoPassPossible}
             onChange={(twoPass) => setVideo({ twoPass })}

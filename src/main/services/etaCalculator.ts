@@ -1,11 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import type {
-  EncoderMode,
-  ImageCompressionMode,
-  VideoCodec,
-  VideoInfo,
-  VideoSpeedPreset,
-} from '@shared/types'
+import type { EncoderMode, ImageCompressionMode, VideoCodec, VideoInfo, VideoSpeedPreset } from '@shared/types'
 import type { ResolvedImageFormat } from '@shared/codecs'
 
 // ---------------------------------------------------------------------------
@@ -121,10 +115,7 @@ export function calibrationKey(codec: VideoCodec, mode: EncoderMode, preset: Vid
 export function predictVideoFps(w: VideoWorkload, performanceScore: number, calibration?: CalibrationStore): number {
   const outMpx = Math.max(0.01, (w.outputWidth * w.outputHeight) / 1e6)
   const srcMpx = Math.max(0.01, (w.info.width * w.info.height) / 1e6)
-  const encodeMpx =
-    w.mode === 'cpu'
-      ? CPU_MPX_PER_SEC[w.codec][w.preset] * performanceScore
-      : GPU_MPX_PER_SEC[w.mode] * GPU_PRESET_FACTOR[w.preset]
+  const encodeMpx = w.mode === 'cpu' ? CPU_MPX_PER_SEC[w.codec][w.preset] * performanceScore : GPU_MPX_PER_SEC[w.mode] * GPU_PRESET_FACTOR[w.preset]
   const encodeFps = encodeMpx / outMpx
   const decodeFps = (decodeMpxPerSec(w.info.videoCodec) * performanceScore) / srcMpx
   // Encode and decode run in a pipeline but compete for the same CPU.

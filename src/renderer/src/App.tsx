@@ -64,7 +64,7 @@ function useBridge(): void {
     )
     return () => {
       window.clearInterval(termsTimer)
-      offs.forEach((off) => off())
+      for (const off of offs) off()
     }
   }, [])
 }

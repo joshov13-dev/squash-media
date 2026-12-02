@@ -45,9 +45,7 @@ function openPaths(paths: string[]): void {
 /** Media paths passed on the command line (e.g. files dropped onto the .exe). */
 function pathsFromArgv(argv: string[]): string[] {
   const skip = new Set([resolve(app.getAppPath()), resolve(process.execPath)])
-  return argv
-    .slice(1)
-    .filter((a) => !a.startsWith('-') && isAbsolute(a) && !skip.has(resolve(a)) && existsSync(a))
+  return argv.slice(1).filter((a) => !a.startsWith('-') && isAbsolute(a) && !skip.has(resolve(a)) && existsSync(a))
 }
 
 let wasActive = false

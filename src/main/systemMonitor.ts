@@ -117,21 +117,14 @@ export class SystemMonitor {
       if (process.platform === 'win32') {
         const { stdout } = await runProcess(
           'typeperf',
-          [
-            '\\GPU Engine(*engtype_3D)\\Utilization Percentage',
-            '\\GPU Engine(*engtype_VideoEncode)\\Utilization Percentage',
-            '-sc',
-            '1',
-          ],
+          ['\\GPU Engine(*engtype_3D)\\Utilization Percentage', '\\GPU Engine(*engtype_VideoEncode)\\Utilization Percentage', '-sc', '1'],
           { timeoutMs: 6000 },
         )
         result = parseTypeperf(stdout.toString('utf8'))
       } else if (this.gpus.some((g) => g.vendor === 'nvidia')) {
-        const { stdout } = await runProcess(
-          'nvidia-smi',
-          ['--query-gpu=utilization.gpu,utilization.encoder', '--format=csv,noheader,nounits'],
-          { timeoutMs: 4000 },
-        )
+        const { stdout } = await runProcess('nvidia-smi', ['--query-gpu=utilization.gpu,utilization.encoder', '--format=csv,noheader,nounits'], {
+          timeoutMs: 4000,
+        })
         result = parseNvidiaSmi(stdout.toString('utf8'))
       }
       if (result) {

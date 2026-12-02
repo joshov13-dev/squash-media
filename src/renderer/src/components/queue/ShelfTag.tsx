@@ -34,7 +34,15 @@ export function ShelfTag({
         </span>
         <span className="tag-num text-[19px] font-bold text-ink">
           <span className="sr-only">now </span>
-          {done ? formatBytes(after) : progress !== undefined ? `${Math.floor(progress)}%` : <span aria-label="not known yet">?</span>}
+          {done ? (
+            formatBytes(after)
+          ) : progress !== undefined ? (
+            `${Math.floor(progress)}%`
+          ) : (
+            <span role="img" aria-label="not known yet">
+              ?
+            </span>
+          )}
         </span>
         {limitBytes !== undefined && (
           <span className={cn('mt-0.5 text-[10px] leading-none whitespace-nowrap', fits ? 'text-ink-3' : 'text-brick')}>
@@ -46,6 +54,7 @@ export function ShelfTag({
         (pct > 0 ? (
           <span
             className="tag-num -mt-3 -mr-4 self-start rounded-sm bg-sticker px-1.5 py-0.5 text-[14px] font-bold text-on-sticker shadow-[0_2px_4px_-1px_rgba(0,0,0,0.35)] motion-safe:animate-[sticker-in_220ms_cubic-bezier(0.16,1,0.3,1)_both] [transform:rotate(-3deg)]"
+            role="img"
             aria-label={`${pct}% smaller`}
           >
             −{pct}%

@@ -32,7 +32,10 @@ function dirs(): Dirs {
  */
 export function launchSpec(): { spec: LaunchSpec | null; problem?: string } {
   if (process.env.PORTABLE_EXECUTABLE_DIR) {
-    return { spec: null, problem: 'The portable version unpacks to a new place each time it runs, so AI apps cannot find it. Install SquashMedia with the Setup file to use this.' }
+    return {
+      spec: null,
+      problem: 'The portable version unpacks to a new place each time it runs, so AI apps cannot find it. Install SquashMedia with the Setup file to use this.',
+    }
   }
   if (process.env.APPIMAGE) {
     return { spec: null, problem: 'The AppImage moves each time it runs, so AI apps cannot find it. Install the .deb package to use this.' }
@@ -171,7 +174,7 @@ async function addToWindowsPath(dir: string): Promise<void> {
     "$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)",
     "$p = [string]$k.GetValue('Path', '', 'DoNotExpandEnvironmentNames')",
     "$parts = @($p -split ';' | Where-Object { $_ -ne '' })",
-    'if (-not ($parts | Where-Object { $_.TrimEnd(\'\\\') -ieq $env:SQM_DIR })) {',
+    "if (-not ($parts | Where-Object { $_.TrimEnd('\\') -ieq $env:SQM_DIR })) {",
     "  $k.SetValue('Path', (($parts + $env:SQM_DIR) -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)",
     // Setting any variable through .NET tells open programs that PATH changed.
     "  [Environment]::SetEnvironmentVariable('SQUASHMEDIA_PATH_UPDATED', '1', 'User')",

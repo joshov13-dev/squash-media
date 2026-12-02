@@ -90,8 +90,7 @@ export const useSettings = create<SettingsState>()(
       fineTuneOpen: false,
 
       setImage: (patch) => set((s) => ({ image: { ...s.image, ...patch }, imagePresetId: null, goalId: null })),
-      setImageResize: (patch) =>
-        set((s) => ({ image: { ...s.image, resize: { ...s.image.resize, ...patch } }, imagePresetId: null, goalId: null })),
+      setImageResize: (patch) => set((s) => ({ image: { ...s.image, resize: { ...s.image.resize, ...patch } }, imagePresetId: null, goalId: null })),
       setVideo: (patch) =>
         set((s) => {
           // Switching between the graphics card and the CPU, or keeping the
@@ -105,8 +104,7 @@ export const useSettings = create<SettingsState>()(
         }),
       setOutput: (patch) => set((s) => ({ output: { ...s.output, ...patch } })),
 
-      applyImagePreset: (preset) =>
-        set({ image: { ...preset.config, resize: { ...preset.config.resize } }, imagePresetId: preset.id, goalId: null }),
+      applyImagePreset: (preset) => set({ image: { ...preset.config, resize: { ...preset.config.resize } }, imagePresetId: preset.id, goalId: null }),
       applyVideoPreset: (preset) =>
         set((s) => ({
           // Keep the GPU choice: presets describe the result, not the hardware.

@@ -115,6 +115,7 @@ export function ImagePreview({ job }: { job: MediaJob & { info: ImageInfo } }) {
   const config = effectiveImageConfig(job, shared)
   const hasResult = (job.status === 'completed' || job.status === 'skipped') && !!job.outputPath
   const [view, setView] = useState<'live' | 'saved'>(hasResult ? 'saved' : 'live')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again on purpose when the file or dialog changes
   useEffect(() => setView(hasResult ? 'saved' : 'live'), [job.id, hasResult])
   const resultPath = view === 'saved' && hasResult ? job.outputPath : undefined
   const original = useOriginal(job.filePath)
@@ -158,9 +159,7 @@ export function ImagePreview({ job }: { job: MediaJob & { info: ImageInfo } }) {
           loading={loading}
           afterLabel={view === 'saved' && hasResult ? 'Saved' : 'Compressed'}
         />
-        {error && (
-          <div className="absolute inset-x-0 bottom-14 mx-auto w-fit max-w-[80%] rounded-lg bg-raised px-3 py-2 text-[12px] text-brick">{error}</div>
-        )}
+        {error && <div className="absolute inset-x-0 bottom-14 mx-auto w-fit max-w-[80%] rounded-lg bg-raised px-3 py-2 text-[12px] text-brick">{error}</div>}
       </div>
 
       <div className={cn('grid h-16 shrink-0 grid-cols-4 items-center gap-4 px-4 transition-opacity', loading && result && 'opacity-50')}>

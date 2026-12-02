@@ -68,11 +68,7 @@ export interface DecodedHeic {
  * Decode a HEIC file to PNG. `expected` is the upright size libheif reports;
  * if FFmpeg left the picture on its side, it is turned to match.
  */
-export async function decodeHeic(
-  filePath: string,
-  data: Buffer,
-  expected: { width: number; height: number; orientation?: number },
-): Promise<DecodedHeic> {
+export async function decodeHeic(filePath: string, data: Buffer, expected: { width: number; height: number; orientation?: number }): Promise<DecodedHeic> {
   const { ffmpeg } = getBinaryPaths()
   let input = filePath
   let temp: string | null = null
@@ -83,11 +79,28 @@ export async function decodeHeic(
     input = temp
   }
   try {
-    let result
+    let result: Awaited<ReturnType<typeof runProcess>>
     try {
       result = await runProcess(
         ffmpeg,
-        ['-hide_banner', '-v', 'error', '-i', input, '-frames:v', '1', '-pix_fmt', 'rgb24', '-c:v', 'png', '-compression_level', '1', '-f', 'image2pipe', 'pipe:1'],
+        [
+          '-hide_banner',
+          '-v',
+          'error',
+          '-i',
+          input,
+          '-frames:v',
+          '1',
+          '-pix_fmt',
+          'rgb24',
+          '-c:v',
+          'png',
+          '-compression_level',
+          '1',
+          '-f',
+          'image2pipe',
+          'pipe:1',
+        ],
         { timeoutMs: 120_000 },
       )
     } catch (e) {
@@ -100,12 +113,19 @@ export async function decodeHeic(
     let width = meta.width ?? 0
     let height = meta.height ?? 0
     if (width !== height && width === expected.height && height === expected.width) {
-      png = await sharp(png).rotate(ROTATE_FOR[expected.orientation ?? 6] ?? 90).png({ compressionLevel: 1 }).toBuffer()
+      png = await sharp(png)
+        .rotate(ROTATE_FOR[expected.orientation ?? 6] ?? 90)
+        .png({ compressionLevel: 1 })
+        .toBuffer()
       meta = await sharp(png).metadata()
       width = meta.width ?? 0
       height = meta.height ?? 0
     }
-    const exif = (await sharp(data).metadata().catch(() => null))?.exif
+    const exif = (
+      await sharp(data)
+        .metadata()
+        .catch(() => null)
+    )?.exif
     const tiff = exif ? exifTiff(exif) : null
     if (tiff) {
       // The pixels are upright now, so viewers must not rotate them again.

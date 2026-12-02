@@ -13,7 +13,7 @@ import { findInTrash, moveToTrash, parseRecycleInfo, putBack } from '../src/main
 import { tempDir } from './helpers'
 
 function recycleInfo(path: string, size: number, deletedAt: number, version = 2): Buffer {
-  const name = Buffer.from(path + '\0', 'utf16le')
+  const name = Buffer.from(`${path}\0`, 'utf16le')
   const head = Buffer.alloc(version === 2 ? 28 : 24)
   head.writeBigUInt64LE(BigInt(version), 0)
   head.writeBigUInt64LE(BigInt(size), 8)

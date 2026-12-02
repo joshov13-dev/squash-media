@@ -148,7 +148,9 @@ describe('Replace mode', () => {
   it('leaves the original in place when the new file cannot be moved into its spot', async () => {
     const dir = await tempDir()
     const src = join(dir, 'holiday.png')
-    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#336699' } }).png({ compressionLevel: 0 }).toFile(src)
+    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#336699' } })
+      .png({ compressionLevel: 0 })
+      .toFile(src)
     const before = await readFile(src)
     // The new file's move onto the original's name fails.
     renameFault.when = (from, to) => to === src && from.endsWith('.tmp')
@@ -162,7 +164,9 @@ describe('Replace mode', () => {
   it('puts the original back when it cannot be set aside, and changes nothing', async () => {
     const dir = await tempDir()
     const src = join(dir, 'locked.png')
-    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#993366' } }).png({ compressionLevel: 0 }).toFile(src)
+    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#993366' } })
+      .png({ compressionLevel: 0 })
+      .toFile(src)
     const before = await readFile(src)
     renameFault.when = (from) => from === src
     const { update } = await runReplace(src)
@@ -174,7 +178,9 @@ describe('Replace mode', () => {
   it('records where the original went in the bin, so Undo can find it', async () => {
     const dir = await tempDir()
     const src = join(dir, 'beach.png')
-    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#669933' } }).png({ compressionLevel: 0 }).toFile(src)
+    await sharp({ create: { width: 300, height: 200, channels: 3, background: '#669933' } })
+      .png({ compressionLevel: 0 })
+      .toFile(src)
     const { update, trashed, history } = await runReplace(src)
     expect(update.status).toBe('completed')
     expect(update.outputPath).toBe(src)

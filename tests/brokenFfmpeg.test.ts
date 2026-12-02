@@ -33,12 +33,24 @@ describe.skipIf(process.platform === 'win32')('a broken FFmpeg', () => {
     const video = join(dir, 'clip.mp4')
     await writeFile(video, Buffer.alloc(4096, 1))
     const photo = join(dir, 'photo.png')
-    await sharp({ create: { width: 200, height: 150, channels: 3, background: '#446688' } }).png({ compressionLevel: 0 }).toFile(photo)
+    await sharp({ create: { width: 200, height: 150, channels: 3, background: '#446688' } })
+      .png({ compressionLevel: 0 })
+      .toFile(photo)
 
     const hardware = {
-      cpuModel: 'Test', physicalCores: 2, logicalCores: 4, baseClockGHz: 3, boostClockGHz: 3, totalMemoryGB: 8, gpus: [],
-      availableGpuEncoders: [], encoderSupport: { h264: ['cpu'], hevc: ['cpu'], av1: ['cpu'], vp9: ['cpu'] },
-      performanceScore: 1, imageConcurrency: 2, ffmpegVersion: 'test', ffmpegAvailable: true,
+      cpuModel: 'Test',
+      physicalCores: 2,
+      logicalCores: 4,
+      baseClockGHz: 3,
+      boostClockGHz: 3,
+      totalMemoryGB: 8,
+      gpus: [],
+      availableGpuEncoders: [],
+      encoderSupport: { h264: ['cpu'], hevc: ['cpu'], av1: ['cpu'], vp9: ['cpu'] },
+      performanceScore: 1,
+      imageConcurrency: 2,
+      ffmpegVersion: 'test',
+      ffmpegAvailable: true,
     } as HardwareProfile
     const updates: JobUpdate[] = []
     const queue = new JobQueue({
@@ -55,13 +67,39 @@ describe.skipIf(process.platform === 'win32')('a broken FFmpeg', () => {
         filePath: video,
         type: 'video',
         sizeBytes: (await stat(video)).size,
-        info: { kind: 'video', container: 'mp4', durationSeconds: 5, width: 640, height: 360, fps: 30, totalFrames: 150, videoCodec: 'h264', pixelFormat: 'yuv420p', bitDepth: 8, bitrateKbps: 1000, audioCodec: null, audioChannels: null, audioBitrateKbps: null, audioStreams: 0, subtitleStreams: 0 },
+        info: {
+          kind: 'video',
+          container: 'mp4',
+          durationSeconds: 5,
+          width: 640,
+          height: 360,
+          fps: 30,
+          totalFrames: 150,
+          videoCodec: 'h264',
+          pixelFormat: 'yuv420p',
+          bitDepth: 8,
+          bitrateKbps: 1000,
+          audioCodec: null,
+          audioChannels: null,
+          audioBitrateKbps: null,
+          audioStreams: 0,
+          subtitleStreams: 0,
+        },
         videoConfig: DEFAULT_VIDEO_CONFIG,
         output: DEFAULT_OUTPUT,
       },
-      { id: 'p', filePath: photo, type: 'image', sizeBytes: (await stat(photo)).size, info: await readImageInfo(photo), imageConfig: DEFAULT_IMAGE_CONFIG, output: DEFAULT_OUTPUT },
+      {
+        id: 'p',
+        filePath: photo,
+        type: 'image',
+        sizeBytes: (await stat(photo)).size,
+        info: await readImageInfo(photo),
+        imageConfig: DEFAULT_IMAGE_CONFIG,
+        output: DEFAULT_OUTPUT,
+      },
     ])
-    const finished = (id: string): JobUpdate | undefined => updates.find((u) => u.jobId === id && ['completed', 'failed', 'skipped', 'cancelled'].includes(u.status))
+    const finished = (id: string): JobUpdate | undefined =>
+      updates.find((u) => u.jobId === id && ['completed', 'failed', 'skipped', 'cancelled'].includes(u.status))
     const start = Date.now()
     while ((!finished('v') || !finished('p')) && Date.now() - start < 30_000) await new Promise((r) => setTimeout(r, 50))
 

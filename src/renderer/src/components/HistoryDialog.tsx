@@ -79,7 +79,9 @@ function Run({ run, onChanged }: { run: HistoryRun; onChanged: (messages: string
       onChanged(
         failed.length
           ? failed.map((r) => r.message)
-          : [`Undid ${results.length} ${results.length === 1 ? 'file' : 'files'}. ${replaced ? 'The originals are back.' : `The copies are in the ${binName()}.`}`],
+          : [
+              `Undid ${results.length} ${results.length === 1 ? 'file' : 'files'}. ${replaced ? 'The originals are back.' : `The copies are in the ${binName()}.`}`,
+            ],
       )
     } finally {
       setBusy(false)
@@ -141,6 +143,7 @@ export function HistoryDialog() {
 
   const load = useCallback(async () => setRuns(await api.listHistory(100)), [])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again on purpose when the file or dialog changes
   useEffect(() => {
     if (open) void load()
   }, [open, active, load])
@@ -156,12 +159,13 @@ export function HistoryDialog() {
       <ModalTrigger icon={<History size={15} strokeWidth={1.75} />} label="History" />
       <ModalBody title="History" description="Files SquashMedia has made, and a way to undo them." width={600}>
         <p className="mb-4 text-[12px] leading-relaxed text-ink-3">
-          Every file SquashMedia makes is listed here, including ones made by watched folders, the command line and AI apps. Undo moves the
-          compressed copy to the {binName()}. If it replaced an original, the original is put back from the {binName()}.
+          Every file SquashMedia makes is listed here, including ones made by watched folders, the command line and AI apps. Undo moves the compressed copy to
+          the {binName()}. If it replaced an original, the original is put back from the {binName()}.
         </p>
         {messages.length > 0 && (
           <div role="status" className="mb-3 space-y-1 rounded-lg bg-hover px-3 py-2 text-[12px] text-ink-2">
             {messages.slice(0, 6).map((m, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed list that never reorders
               <p key={i}>{m}</p>
             ))}
             {messages.length > 6 && <p className="text-ink-3">...and {messages.length - 6} more</p>}

@@ -51,7 +51,7 @@ export function describeVideoPlan(info: VideoInfo, c: VideoJobConfig, hw: Hardwa
   if (c.rateControl === 'crf') parts.push(`${c.codec === 'h264' || c.codec === 'hevc' ? 'RF' : 'CRF'} ${c.crf}`)
   else if (c.rateControl === 'targetSize') parts.push(`under ${formatBytes(c.targetMaxSizeBytes, 0)}`)
   else parts.push(`${c.targetBitrateKbps} kbps`)
-  if (c.scale !== 'original' && Math.min(info.width, info.height) > Number.parseInt(c.scale)) parts.push(c.scale)
+  if (c.scale !== 'original' && Math.min(info.width, info.height) > Number.parseInt(c.scale, 10)) parts.push(c.scale)
   if (c.trimStart !== undefined || c.trimEnd !== undefined) {
     const start = c.trimStart ?? 0
     const end = c.trimEnd ?? info.durationSeconds
