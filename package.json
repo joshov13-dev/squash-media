@@ -1,7 +1,7 @@
 {
   "name": "squashmedia",
   "productName": "SquashMedia",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "Compress photos and videos on Windows, macOS and Linux. Caesium-style image squeezing and HandBrake-style video encoding in one queue.",
   "author": {
