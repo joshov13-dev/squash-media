@@ -187,7 +187,7 @@ When saving to another folder, files keep their names unless you turn on **Renam
 
 ### Replace the originals
 
-Under **Save new files**, choose **Replace**. Each compressed file takes the original's place, and the original goes to the Recycle Bin. **History** can put it back, as long as you haven't emptied the Recycle Bin. If the original can't be moved to the Recycle Bin, SquashMedia leaves it alone and says so.
+Under **Save new files**, choose **Replace**. Each compressed file takes the original's place, and the original goes to the Recycle Bin. **History** can put it back, as long as you haven't emptied the Recycle Bin. If the original can't be moved to the Recycle Bin, SquashMedia leaves it alone and says so. If a compressed file would come out bigger, the original isn't replaced at all: it stays exactly where it was and its tag says **Original kept**.
 
 Changing the format in Replace mode (say PNG to WebP) gives the new file a new extension. If a file with that name is already there, the new one gets a number instead of writing over it.
 
