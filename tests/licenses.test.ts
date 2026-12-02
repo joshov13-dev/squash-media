@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { packageDirOf } from '../scripts/licenses/bundled-packages-plugin'
+import { packageDirOf, relativeToProject } from '../scripts/licenses/bundled-packages-plugin'
 import { spdxAllowed } from '../scripts/third-party-licenses.mjs'
 
 describe('third-party licence check', () => {
@@ -34,5 +34,7 @@ describe('bundled package detection', () => {
 
   it('ignores our own code', () => {
     expect(packageDirOf('/app/src/renderer/src/App.tsx')).toBeNull()
+    // Saved without the build machine's folder (which can contain a user name).
+    expect(relativeToProject('/home/someone/app/node_modules/react', '/home/someone/app')).toBe('node_modules/react')
   })
 })
