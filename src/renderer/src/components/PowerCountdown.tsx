@@ -11,7 +11,9 @@ export function PowerCountdown() {
   const whenDone = useSystem((s) => s.whenDone)
   const setWhenDone = useSystem((s) => s.setWhenDone)
   const [left, setLeft] = useState(SECONDS)
-  const armed = finished !== null && whenDone !== 'nothing'
+  // Only after a run that finished by itself, cleanly: never after Stop, and
+  // not when files failed (someone should see what went wrong first).
+  const armed = finished !== null && whenDone !== 'nothing' && finished.failed === 0 && finished.completed > 0
 
   useEffect(() => {
     if (!armed) return
@@ -40,7 +42,7 @@ export function PowerCountdown() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ground/80">
-      <div role="alertdialog" aria-label={`The PC will ${verb}`} className="w-[360px] rounded-2xl bg-raised p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
+      <div role="alertdialog" aria-label={`The PC will ${verb}`} className="w-[360px] rounded-lg bg-raised p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
         <p className="font-display text-[16px] font-semibold text-ink">Everything is compressed</p>
         <p className="num mt-2 text-ink-2">
           This PC will {verb} in {left} {left === 1 ? 'second' : 'seconds'}.

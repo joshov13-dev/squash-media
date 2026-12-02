@@ -1,5 +1,25 @@
-import { spawn, type SpawnOptions } from 'node:child_process'
+import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
 import os from 'node:os'
+import { basename } from 'node:path'
+import { StringDecoder } from 'node:string_decoder'
+
+/** Every child process still running, so none outlives SquashMedia (see killAllChildren). */
+const live = new Set<ChildProcess>()
+
+/** Kill every child process now. Called when the app, CLI or AI server exits. */
+export function killAllChildren(): void {
+  for (const child of live) {
+    try {
+      child.kill('SIGKILL')
+    } catch {
+      // Already gone.
+    }
+  }
+  live.clear()
+}
+
+// On macOS and Linux a child is not killed when its parent exits.
+process.once('exit', killAllChildren)
 
 export interface RunResult {
   code: number | null
@@ -18,6 +38,15 @@ export interface RunOptions {
   stderrLimit?: number
   /** OS scheduling priority for the child, e.g. os.constants.priority.PRIORITY_BELOW_NORMAL. */
   priority?: number
+  /** Kill the child if it prints nothing for this long (a hung driver or network share). */
+  stallMs?: number
+}
+
+export class StallError extends Error {
+  constructor(command: string, ms: number) {
+    super(`${basename(command)} stopped responding (no progress for ${Math.round(ms / 1000)} seconds)`)
+    this.name = 'StallError'
+  }
 }
 
 export class AbortError extends Error {
@@ -29,7 +58,7 @@ export class AbortError extends Error {
 
 /** Spawn a process without a shell and collect its output. */
 export function runProcess(command: string, args: string[], options: RunOptions = {}): Promise<RunResult> {
-  const { timeoutMs, signal, cwd, env, onStdout, stderrLimit = 64_000, priority } = options
+  const { timeoutMs, signal, cwd, env, onStdout, stderrLimit = 64_000, priority, stallMs } = options
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(new AbortError())
@@ -37,6 +66,8 @@ export function runProcess(command: string, args: string[], options: RunOptions 
     }
     const spawnOptions: SpawnOptions = { cwd, env: env ?? process.env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }
     const child = spawn(command, args, spawnOptions)
+    live.add(child)
+    child.once('exit', () => live.delete(child))
     if (priority !== undefined && child.pid) {
       try {
         os.setPriority(child.pid, priority)
@@ -48,12 +79,17 @@ export function runProcess(command: string, args: string[], options: RunOptions 
     let err = ''
     let settled = false
     let timer: NodeJS.Timeout | undefined
+    let stallTimer: NodeJS.Timeout | undefined
+    // Decode across chunks so a character split between two never turns into garbage.
+    const decoder = new StringDecoder('utf8')
 
     let aborted = false
     const finish = (fn: () => void): void => {
       if (settled) return
       settled = true
       if (timer) clearTimeout(timer)
+      if (stallTimer) clearTimeout(stallTimer)
+      live.delete(child)
       signal?.removeEventListener('abort', onAbort)
       fn()
     }
@@ -73,17 +109,30 @@ export function runProcess(command: string, args: string[], options: RunOptions 
       }, timeoutMs)
     }
 
+    const stalled = (): void => {
+      child.kill('SIGKILL')
+      finish(() => reject(new StallError(command, stallMs!)))
+    }
+    const alive = (): void => {
+      if (!stallMs) return
+      if (stallTimer) clearTimeout(stallTimer)
+      stallTimer = setTimeout(stalled, stallMs)
+    }
+    alive()
+
     child.stdout?.on('data', (chunk: Buffer) => {
+      alive()
       if (onStdout) onStdout(chunk)
       else out.push(chunk)
     })
     child.stderr?.on('data', (chunk: Buffer) => {
-      err += chunk.toString('utf8')
+      alive()
+      err += decoder.write(chunk)
       if (err.length > stderrLimit * 2) err = err.slice(-stderrLimit)
     })
     child.on('error', (e) => finish(() => reject(aborted ? new AbortError() : e)))
     child.on('close', (code) =>
-      finish(() => (aborted ? reject(new AbortError()) : resolve({ code, stdout: Buffer.concat(out), stderr: err.slice(-stderrLimit) }))),
+      finish(() => (aborted ? reject(new AbortError()) : resolve({ code, stdout: Buffer.concat(out), stderr: (err + decoder.end()).slice(-stderrLimit) }))),
     )
   })
 }

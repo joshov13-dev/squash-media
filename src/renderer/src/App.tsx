@@ -1,17 +1,36 @@
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { useEffect, useRef, useState } from 'react'
+import type { JobUpdate } from '@shared/types'
 import { api } from './lib/api'
 import { PowerCountdown } from './components/PowerCountdown'
+import { UpdateBanner } from './components/UpdateBanner'
 import { TopBar } from './components/TopBar'
 import { StatusBar } from './components/hardware/StatusBar'
+import { ActionPanel } from './components/ActionPanel'
+import { FineTuneDrawer } from './components/FineTuneDrawer'
 import { PreviewPanel } from './components/preview/PreviewPanel'
-import { QueuePanel } from './components/queue/QueuePanel'
-import { SettingsPanel } from './components/settings/SettingsPanel'
-import { SimplePanel } from './components/simple/SimplePanel'
+import { DropZone, FileShelf } from './components/queue/FileShelf'
+import { useApplyTheme } from './lib/theme'
 import { TermsDialog } from './components/TermsDialog'
 import { useQueue } from './store/queueStore'
 import { useSettings } from './store/settingsStore'
 import { useSystem } from './store/systemStore'
+
+// Progress arrives many times a second per file. Collect it and apply it in
+// one go every 50 ms, so a big batch re-renders the list 20 times a second at
+// most. (A timer rather than animation frames, which stop while minimised.)
+let pendingUpdates: JobUpdate[] = []
+let flushTimer: number | null = null
+function queueUpdate(u: JobUpdate): void {
+  pendingUpdates.push(u)
+  if (flushTimer !== null) return
+  flushTimer = window.setTimeout(() => {
+    flushTimer = null
+    const list = pendingUpdates
+    pendingUpdates = []
+    useQueue.getState().applyUpdates(list)
+  }, 50)
+}
 
 function useBridge(): void {
   useEffect(() => {
@@ -27,7 +46,7 @@ function useBridge(): void {
     // The app can stay open in the background for months; ask again when the six months are up.
     const termsTimer = window.setInterval(() => void api.getTerms().then(useSystem.getState().setTerms), 6 * 60 * 60 * 1000)
     const offs = [
-      api.onJobUpdate((u) => useQueue.getState().applyUpdate(u)),
+      api.onJobUpdate((u) => queueUpdate(u)),
       api.onQueueStats((s) => useSystem.getState().setStats(s)),
       api.onSystemLoad((l) => useSystem.getState().setLoad(l)),
       api.onOpenPaths((paths) => void useQueue.getState().addPaths(paths)),
@@ -100,6 +119,12 @@ function useShortcuts(): void {
     const onKey = (e: KeyboardEvent): void => {
       const target = e.target as HTMLElement
       if (target.closest('input, textarea, [role="slider"], [role="combobox"]')) return
+      // Dialogs, menus and pickers own their keys; so does any open dialog.
+      if (target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="radiogroup"]')) return
+      if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"]')) return
+      // Arrows and Delete act on the file list only when focus is on it or nowhere in particular.
+      const listKeys = e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Delete'
+      if (listKeys && target !== document.body && !target.closest('[role="list"]')) return
       const q = useQueue.getState()
       if (e.key === 'ArrowDown') {
         e.preventDefault()
@@ -125,35 +150,35 @@ function useShortcuts(): void {
 export function App() {
   useBridge()
   useShortcuts()
+  useApplyTheme()
   const dropping = useFileDrop()
-  const simple = useSettings((s) => s.view === 'simple')
+  const empty = useQueue((s) => s.jobs.length === 0)
 
   return (
-    <Tooltip.Provider delayDuration={400} skipDelayDuration={200}>
+    <Tooltip.Provider delayDuration={350} skipDelayDuration={200}>
       <div className="flex h-full flex-col">
         <TopBar />
-        <div className="flex min-h-0 flex-1 gap-px bg-ground">
-          {simple ? (
-            <>
-              <QueuePanel wide />
-              <SimplePanel />
-            </>
+        <UpdateBanner />
+        <div className="flex min-h-0 flex-1 bg-ground">
+          {empty ? (
+            <DropZone />
           ) : (
             <>
-              <QueuePanel />
+              <FileShelf />
               <PreviewPanel />
-              <SettingsPanel />
             </>
           )}
+          <ActionPanel />
         </div>
-        <StatusBar simple={simple} />
+        <StatusBar />
       </div>
+      <FineTuneDrawer />
       <PowerCountdown />
       <TermsDialog />
       {dropping && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-ground/80">
-          <div className="rounded-2xl bg-raised px-10 py-8 text-center shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
-            <p className="font-display text-[17px] font-semibold text-ink">Drop to add to the queue</p>
+          <div className="rounded-lg border border-ember bg-raised px-10 py-8 text-center shadow-[0_24px_60px_-20px_rgba(0,0,0,0.5)]">
+            <p className="font-display text-[18px] font-semibold text-ink">Drop to add</p>
             <p className="mt-1 text-[12px] text-ink-3">Photos, videos and whole folders</p>
           </div>
         </div>

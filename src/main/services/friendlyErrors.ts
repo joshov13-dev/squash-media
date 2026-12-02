@@ -8,8 +8,16 @@ interface Rule {
 
 const RULES: Rule[] = [
   {
-    test: /could not be moved to the Recycle Bin, so it was not replaced/i,
-    message: 'The original could not be moved to the Recycle Bin, so it was left as it was. Try Same folder or Other folder instead.',
+    test: /could not be moved to the (Recycle Bin|Trash), so it was not replaced/i,
+    message: 'The original couldn’t go to the bin, so nothing was changed. Try saving to the same folder or another folder instead.',
+  },
+  {
+    test: /is in use by another program, so it was not replaced/i,
+    message: 'Another program has the original open, so nothing was changed. Close it and try again.',
+  },
+  {
+    test: /stopped responding \(no progress/i,
+    message: 'FFmpeg stopped responding, so this file was stopped. If it was on a network drive, copy it to this computer first. Otherwise try the CPU encoder.',
   },
   {
     test: /spawn .*(ffmpeg|ffprobe).* ENOENT|need FFmpeg, which could not be found/i,
@@ -55,15 +63,15 @@ const RULES: Rule[] = [
   },
   {
     test: /Invalid data found|moov atom not found|could not find codec parameters|Invalid argument.*Input|End of file/i,
-    message: 'This video looks damaged or incomplete, so it cannot be read.',
+    message: 'This video looks damaged or incomplete. If it was downloaded, try downloading it again.',
   },
   {
     test: /Unsupported image format|Input buffer contains unsupported image format|Premature end|corrupt|VipsJpeg|VipsForeignLoad/i,
-    message: 'This picture looks damaged or uses a format SquashMedia cannot read.',
+    message: 'This picture looks damaged or uses a format SquashMedia cannot read. Check it opens in another app, or download it again.',
   },
   {
     test: /Input image exceeds pixel limit/i,
-    message: 'This picture is too large to process.',
+    message: 'This picture is too big to open (over 268 megapixels). Make it smaller in another app first.',
   },
   {
     test: /No video stream found/i,
@@ -79,5 +87,6 @@ export interface FriendlyError {
 export function friendlyError(error: unknown): FriendlyError {
   const detail = error instanceof Error ? error.message : String(error)
   const rule = RULES.find((r) => r.test.test(detail))
-  return { message: rule?.message ?? `Something went wrong: ${detail}`, detail }
+  // Unknown errors get a plain message; the technical text stays in detail, behind Copy details.
+  return { message: rule?.message ?? 'Something went wrong with this file. Copy the details to report it.', detail }
 }

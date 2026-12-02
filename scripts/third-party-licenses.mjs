@@ -31,6 +31,8 @@ export const ALLOWED = new Set([
   'CC0-1.0',
   'Unlicense',
   'LGPL-3.0-or-later',
+  // Fonts bundled into the interface (Barlow Condensed).
+  'OFL-1.1',
 ])
 
 /** Is an SPDX expression acceptable? OR needs one allowed side, AND needs all. */
@@ -121,7 +123,7 @@ function bundledDirs() {
   const folder = join(root, 'out', '.licenses')
   if (!existsSync(folder)) throw new Error('out/.licenses is missing. Run `electron-vite build` first.')
   const dirs = new Set()
-  for (const f of readdirSync(folder)) for (const d of JSON.parse(readFileSync(join(folder, f), 'utf8'))) dirs.add(resolve(d))
+  for (const f of readdirSync(folder)) for (const d of JSON.parse(readFileSync(join(folder, f), 'utf8'))) dirs.add(resolve(root, d))
   return dirs
 }
 

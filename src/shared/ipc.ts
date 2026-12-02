@@ -61,6 +61,8 @@ export const IPC = {
   getUpdateState: 'update:get',
   checkForUpdate: 'update:check',
   installUpdate: 'update:install',
+  skipUpdate: 'update:skip',
+  cancelUpdate: 'update:cancel',
   setLoginItem: 'app:set-login-item',
   getTerms: 'terms:get',
   acceptTerms: 'terms:accept',
@@ -112,8 +114,12 @@ export interface SquashApi {
   setLoginItem(open: boolean): Promise<void>
   getUpdateState(): Promise<UpdateState>
   checkForUpdate(): Promise<UpdateState>
-  /** Restart into a downloaded update, or open the download page. */
+  /** Restart into a downloaded update, download this copy's new file, or open the downloaded file. */
   installUpdate(): Promise<void>
+  /** Stop offering this version until a newer one comes out. */
+  skipUpdate(version: string): Promise<void>
+  /** Stop a download in progress. */
+  cancelUpdate(): Promise<void>
   onUpdateState(cb: (state: UpdateState) => void): Unsubscribe
   /** AI apps found on this computer and whether SquashMedia is connected to them. */
   getIntegrations(): Promise<IntegrationsInfo>

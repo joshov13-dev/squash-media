@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
-import { mkdir, rename, writeFile } from 'node:fs/promises'
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import { dirname } from 'node:path'
 import { DEFAULT_PREFERENCES } from '@shared/presets'
+import { isPlainVersion } from './updateCore'
 import type { AppPreferences } from '@shared/types'
 
 let current: AppPreferences = { ...DEFAULT_PREFERENCES }
@@ -19,6 +20,7 @@ function clamp(p: AppPreferences): AppPreferences {
     videosAtOnce: Math.max(1, Math.min(4, Math.round(p.videosAtOnce) || 1)),
     photosAtOnce: Math.max(0, Math.min(16, Math.round(p.photosAtOnce) || 0)),
     watchFolders: Array.isArray(p.watchFolders) ? p.watchFolders : [],
+    skippedVersion: isPlainVersion(p.skippedVersion) ? p.skippedVersion : undefined,
   }
 }
 
@@ -55,17 +57,43 @@ export function setPreferences(next: Partial<AppPreferences>): void {
   current = merged
   if (priorityChanged) applyOwnPriority()
   for (const l of listeners) l(current)
-  if (file) void save(file, current)
+  if (file) scheduleSave(file)
+}
+
+// Dragging a slider sends a change per frame. Writes go one at a time, a
+// moment after the last change, so two never interleave in the same file.
+let saveTimer: NodeJS.Timeout | null = null
+let saving: Promise<void> = Promise.resolve()
+let tempCounter = 0
+
+function scheduleSave(path: string): void {
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    saveTimer = null
+    saving = saving.then(() => save(path, current))
+  }, 150)
+}
+
+/** Write any pending change now. Used before quitting, and by tests. */
+export async function flushPreferences(): Promise<void> {
+  if (saveTimer && file) {
+    clearTimeout(saveTimer)
+    saveTimer = null
+    const path = file
+    saving = saving.then(() => save(path, current))
+  }
+  await saving
 }
 
 async function save(path: string, prefs: AppPreferences): Promise<void> {
+  const temp = `${path}.${process.pid}.${++tempCounter}.tmp`
   try {
     await mkdir(dirname(path), { recursive: true })
-    const temp = `${path}.${process.pid}.tmp`
     await writeFile(temp, JSON.stringify(prefs, null, 2))
     await rename(temp, path)
   } catch {
     // Only the command line reads this copy; the app keeps its own.
+    await rm(temp, { force: true }).catch(() => undefined)
   }
 }
 

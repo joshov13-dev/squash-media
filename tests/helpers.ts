@@ -16,6 +16,21 @@ let ffmpegOk: boolean | null = null
  * HEIC tests skip without it. CI sets SQUASHMEDIA_REQUIRE_FFMPEG so a failed
  * download fails the run instead of quietly skipping those tests.
  */
+/** Whether this machine can really encode with NVIDIA's NVENC (a one-frame test encode). */
+export async function nvencWorks(): Promise<boolean> {
+  const { ffmpeg } = getBinaryPaths()
+  try {
+    const { code } = await runProcess(
+      ffmpeg,
+      ['-hide_banner', '-f', 'lavfi', '-i', 'color=black:s=256x256:d=0.1', '-frames:v', '1', '-c:v', 'h264_nvenc', '-f', 'null', '-'],
+      { timeoutMs: 20_000 },
+    )
+    return code === 0
+  } catch {
+    return false
+  }
+}
+
 export async function hasFfmpeg(): Promise<boolean> {
   if (ffmpegOk === null) {
     const { ffmpeg, bundled } = getBinaryPaths()

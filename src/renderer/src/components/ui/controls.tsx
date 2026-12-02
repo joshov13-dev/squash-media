@@ -24,7 +24,7 @@ export function Button({
       className={cn(
         'no-drag inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40',
         size === 'md' ? 'h-8 px-3' : 'h-7 px-2 text-[12px]',
-        variant === 'primary' && 'bg-ink text-ground hover:bg-white active:bg-ink-2',
+        variant === 'primary' && 'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-hover',
         variant === 'quiet' && 'bg-raised text-ink hover:bg-hover active:bg-press',
         variant === 'plain' && 'text-ink-2 hover:bg-raised hover:text-ink active:bg-hover',
         variant === 'danger' && 'bg-raised text-brick hover:bg-hover active:bg-press',
@@ -73,7 +73,7 @@ export function Tip({ label, children, side = 'top' }: { label: ReactNode; child
         <RadixTooltip.Content
           side={side}
           sideOffset={6}
-          className="z-50 max-w-64 rounded-md bg-press px-2.5 py-1.5 text-[12px] leading-snug text-ink shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]"
+          className="z-50 max-w-64 rounded-md bg-primary px-2.5 py-1.5 text-[12px] leading-snug text-on-primary shadow-[0_8px_24px_-6px_rgba(0,0,0,0.4)]"
         >
           {label}
         </RadixTooltip.Content>
@@ -93,6 +93,25 @@ export interface SegmentOption<T extends string> {
   hint?: string
 }
 
+
+
+/**
+ * Arrow keys for a radio group, as screen readers and keyboard users expect:
+ * Left/Up and Right/Down move the choice and the focus together.
+ */
+export function onRadioKeys(e: React.KeyboardEvent<HTMLElement>): void {
+  const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+  const step = keys[e.key]
+  if (!step) return
+  const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')]
+  if (!radios.length) return
+  const at = radios.findIndex((r) => r === document.activeElement)
+  const next = radios[(at + step + radios.length) % radios.length]
+  e.preventDefault()
+  e.stopPropagation()
+  next.click()
+  next.focus()
+}
 export function Segmented<T extends string>({
   value,
   options,
@@ -105,7 +124,7 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div role="radiogroup" className={cn('flex rounded-lg bg-ground p-0.5', className)}>
+    <div role="radiogroup" onKeyDown={onRadioKeys} className={cn('flex rounded-lg bg-ground p-0.5', className)}>
       {options.map((o) => {
         const active = o.value === value
         const button = (
@@ -113,11 +132,12 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active || (!options.some((x) => x.value === value) && o === options[0]) ? 0 : -1}
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
             className={cn(
               'h-7 w-full min-w-0 truncate rounded-md px-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35',
-              active ? 'bg-hover text-ink' : 'text-ink-3 hover:text-ink-2',
+              active ? 'bg-raised text-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)] ring-1 ring-line' : 'text-ink-3 hover:text-ink-2',
             )}
           >
             {o.label}
@@ -424,7 +444,7 @@ export function ProgressBar({ value, indeterminate, className }: { value: number
   return (
     <div className={cn('relative h-1 overflow-hidden rounded-full bg-press', className)}>
       {indeterminate ? (
-        <div className="absolute inset-y-0 w-1/3 rounded-full bg-ember-2 [animation:sweep_1.2s_ease-in-out_infinite]" />
+        <div className="absolute inset-y-0 w-1/3 rounded-full bg-ember-2 motion-safe:[animation:sweep_1.2s_ease-in-out_infinite]" />
       ) : (
         <div className="absolute inset-y-0 left-0 rounded-full bg-ember-2 transition-[width] duration-300" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
       )}

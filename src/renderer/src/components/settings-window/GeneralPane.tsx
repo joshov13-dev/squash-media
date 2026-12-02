@@ -27,8 +27,8 @@ export function GeneralPane() {
   const prefs = useSettings((s) => s.preferences)
   const set = useSettings((s) => s.setPreferences)
   const nameTemplate = useSettings((s) => s.output.nameTemplate)
-  const view = useSettings((s) => s.view)
-  const setView = useSettings((s) => s.setView)
+  const theme = useSettings((s) => s.theme)
+  const setTheme = useSettings((s) => s.setTheme)
   const hw = useSystem((s) => s.hardware)
   const [logPath, setLogPath] = useState<string | null>(null)
 
@@ -42,21 +42,15 @@ export function GeneralPane() {
 
   return (
     <div className="space-y-7">
-      <Group title="Layout">
-        <Field
-          label="View"
-          hint={
-            view === 'simple'
-              ? 'Simple shows a few plain choices: what the files are for, and where they go.'
-              : 'Normal shows the before and after comparison and every photo and video setting.'
-          }
-        >
+      <Group title="Look">
+        <Field label="Theme" hint="System follows your computer's light or dark setting.">
           <Segmented
-            value={view ?? 'normal'}
-            onChange={setView}
+            value={theme}
+            onChange={setTheme}
             options={[
-              { value: 'simple', label: 'Simple' },
-              { value: 'normal', label: 'Normal' },
+              { value: 'system', label: 'System' },
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
             ]}
           />
         </Field>
@@ -65,7 +59,7 @@ export function GeneralPane() {
       <Group title="Speed">
         <p className="rounded-lg bg-hover px-3 py-2.5 text-[12px] leading-relaxed text-ink-2">
           {hasGpu
-            ? `Graphics card: ${gpuNames}. It can encode video with ${gpuEncoders.map((m) => ENCODER_LABELS[m]).join(' and ')}. Choose Auto as the encoder on the Videos tab (it is the default) to use it.`
+            ? `Graphics card: ${gpuNames}. It can encode video with ${gpuEncoders.map((m) => ENCODER_LABELS[m]).join(' and ')}. Fine-tune > Videos > Encoder on Auto (the default) uses it.`
             : hw
               ? 'No graphics card that can encode video was found, so videos use the processor.'
               : 'Checking this PC for a graphics card...'}

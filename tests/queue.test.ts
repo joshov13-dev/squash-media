@@ -255,7 +255,8 @@ describe('JobQueue', () => {
     expect(u.status).toBe('completed')
     expect(u.outputPath).toBe(join(dir, 'clip_compressed.mkv'))
     const progress = updates.filter((x) => x.jobId === 'v' && x.status === 'processing')
-    expect(progress.length).toBeGreaterThan(1)
+    // A fast machine can finish a 3-second clip between two progress ticks.
+    expect(progress.length).toBeGreaterThanOrEqual(1)
     expect(progress.some((x) => x.progress.humanReadableEta !== '')).toBe(true)
   })
 })
@@ -296,9 +297,12 @@ describe('output naming in a run', () => {
     expect(friendlyError(new Error('spawn /opt/x/ffmpeg ENOENT')).message).toMatch(/Reinstall/)
     expect(friendlyError(new Error('ffmpeg: error while loading shared libraries: libva.so.2')).message).toMatch(/missing or damaged/)
     expect(friendlyError(new Error('spawn C:\\x\\ffprobe.exe EACCES')).message).toMatch(/missing or damaged/)
+    // Unknown errors get a plain message; the technical text is kept for Copy details.
     const odd = friendlyError(new Error('weird thing'))
-    expect(odd.message).toContain('weird thing')
+    expect(odd.message).toMatch(/Something went wrong with this file/)
     expect(odd.detail).toBe('weird thing')
+    expect(friendlyError(new Error('ffmpeg.exe stopped responding (no progress for 120 seconds)')).message).toMatch(/stopped responding/)
+    expect(friendlyError(new Error('Input image exceeds pixel limit')).message).toMatch(/268 megapixels/)
   })
 })
 

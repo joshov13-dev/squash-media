@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, rmSync } from 'node:fs'
 import { constants as fsConstants } from 'node:fs'
 import { copyFile, mkdir, rename, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import type { Stats } from 'node:fs'
@@ -19,6 +19,7 @@ import type {
   RunOrigin,
   VideoInfo,
 } from '@shared/types'
+import { imageThreadBudget } from '../threadpool'
 import { AbortError } from '../utils/process'
 import {
   calibrationKey,
@@ -32,9 +33,11 @@ import {
 import { compressImage } from './imageProcessor'
 import { friendlyError } from './friendlyErrors'
 import {
+  BIN_NAME,
   imageOutputExtension,
   planOutputPath,
   samePath,
+  setAsidePath,
   tempPathFor,
   uniquePath,
   videoOutputExtension,
@@ -139,6 +142,30 @@ export class JobQueue {
     for (const item of this.items) this.cancel(item.req.id)
   }
 
+  /** Temp files of jobs in progress, deleted if the app quits before they finish. */
+  private temps = new Set<string>()
+
+  private trackTemp(path: string): string {
+    if (this.temps.size > 200) for (const p of this.temps) if (!existsSync(p)) this.temps.delete(p)
+    this.temps.add(path)
+    return path
+  }
+
+  /**
+   * Delete half-written temp files right now. Called on quit after the
+   * encoders are killed: the jobs' own clean-up may not get the chance to run.
+   */
+  abandonTemps(): void {
+    for (const p of this.temps) {
+      try {
+        rmSync(p, { force: true })
+      } catch {
+        // Still locked; it is hidden and named .sqm-*.tmp, so it is easy to spot.
+      }
+    }
+    this.temps.clear()
+  }
+
   /**
    * Predicted seconds for each request, and for the whole lot with photos and
    * videos running side by side. Used for dry runs.
@@ -175,7 +202,9 @@ export class JobQueue {
   }
 
   private imageLanes(): number {
-    return this.deps.getPreferences().photosAtOnce || this.hardware?.imageConcurrency || 2
+    const wanted = this.deps.getPreferences().photosAtOnce || this.hardware?.imageConcurrency || 2
+    // Lossless PNG runs two encodes per photo; keep the shared thread pool from filling up.
+    return Math.max(1, Math.min(wanted, Math.floor(imageThreadBudget() / 2)))
   }
 
   private pump(): void {
@@ -252,12 +281,12 @@ export class JobQueue {
       await this.keepOriginal(item, sourceStat, note)
       return
     }
-    const temp = tempPathFor(plan.finalPath, req.id)
+    const temp = this.trackTemp(tempPathFor(plan.finalPath, req.id))
     await mkdir(dirname(plan.finalPath), { recursive: true })
     try {
       await writeFile(temp, result.data)
-      const { note, replaced, finalPath } = await this.commit(item, temp, plan, sourceStat)
-      this.complete(item, result.data.length, finalPath, [result.note, note].filter(Boolean).join(' · ') || undefined, replaced)
+      const { note, replaced, finalPath, trashedAs } = await this.commit(item, temp, plan, sourceStat)
+      this.complete(item, result.data.length, finalPath, [result.note, note].filter(Boolean).join(' · ') || undefined, replaced, trashedAs)
     } catch (e) {
       // A half-written temp file (say the disk filled up) must not be left behind.
       await rm(temp, { force: true }).catch(() => undefined)
@@ -285,7 +314,7 @@ export class JobQueue {
     if (await this.skipIfDone(item, natural)) return
     const plan = this.claim(item, natural)
     const prefs = this.deps.getPreferences()
-    const temp = tempPathFor(plan.finalPath, req.id)
+    const temp = this.trackTemp(tempPathFor(plan.finalPath, req.id))
     await mkdir(dirname(plan.finalPath), { recursive: true })
 
     try {
@@ -322,8 +351,8 @@ export class JobQueue {
         await this.keepOriginal(item, sourceStat, 'Original kept: compressed file was larger')
         return
       }
-      const { note, replaced, finalPath } = await this.commit(item, temp, plan, sourceStat)
-      this.complete(item, result.bytes, finalPath, [...result.notes, note].filter(Boolean).join(' · ') || undefined, replaced)
+      const { note, replaced, finalPath, trashedAs } = await this.commit(item, temp, plan, sourceStat)
+      this.complete(item, result.bytes, finalPath, [...result.notes, note].filter(Boolean).join(' · ') || undefined, replaced, trashedAs)
     } catch (e) {
       await rm(temp, { force: true }).catch(() => undefined)
       throw e
@@ -331,7 +360,7 @@ export class JobQueue {
   }
 
   private naming(item: QueueItem, sourceStat: Stats): NamingInput {
-    return { modified: sourceStat.mtime, index: this.items.indexOf(item) + 1 }
+    return { modified: sourceStat.mtime, index: item.req.batchIndex ?? this.items.indexOf(item) + 1 }
   }
 
   /** "Skip files compressed in an earlier session": the output is already there. */
@@ -378,7 +407,12 @@ export class JobQueue {
    * Move the temp file into place. Returns a note if something needs saying,
    * and whether the original went to the bin.
    */
-  private async commit(item: QueueItem, temp: string, claimed: OutputPlan, sourceStat: Stats): Promise<{ note?: string; replaced: boolean; finalPath: string }> {
+  private async commit(
+    item: QueueItem,
+    temp: string,
+    claimed: OutputPlan,
+    sourceStat: Stats,
+  ): Promise<{ note?: string; replaced: boolean; finalPath: string; trashedAs?: string }> {
     const source = item.req.filePath
     const output = item.req.output
     // Something may have appeared at the claimed name while this job ran (the
@@ -388,29 +422,54 @@ export class JobQueue {
       this.release(item)
       plan = this.claim(item, plan)
     }
-    let note: string | undefined
-    let replaced = false
-    if (plan.replacesSource) {
+    const stamp = async (): Promise<void> => {
+      if (output.preserveTimestamps) await utimes(plan.finalPath, sourceStat.atime, sourceStat.mtime).catch(() => undefined)
+    }
+
+    // Not replacing, or replacing under a new name (say PNG to WebP): the new
+    // file goes into a free spot first, then the original goes to the bin.
+    if (!plan.replacesSource || !samePath(plan.finalPath, source)) {
+      await rename(temp, plan.finalPath)
+      await stamp()
+      if (!plan.replacesSource) return { replaced: false, finalPath: plan.finalPath }
       try {
         await this.deps.trash(source)
-        replaced = true
+        return { replaced: true, finalPath: plan.finalPath, trashedAs: source }
       } catch {
-        // Writing over the original with no copy in the bin could lose it for good.
-        if (samePath(plan.finalPath, source)) {
-          await rm(temp, { force: true }).catch(() => undefined)
-          throw new Error('The original could not be moved to the Recycle Bin, so it was not replaced')
-        }
-        note = 'Original left in place: it could not be moved to the Recycle Bin'
+        return { replaced: false, finalPath: plan.finalPath, note: `Original left in place: it could not be moved to the ${BIN_NAME}` }
       }
     }
-    await rename(temp, plan.finalPath)
-    if (output.preserveTimestamps) {
-      await utimes(plan.finalPath, sourceStat.atime, sourceStat.mtime).catch(() => undefined)
+
+    // Replacing under the same name. Every step can be undone until the last,
+    // so a locked file or a full bin never leaves neither file in place:
+    //   1. set the original aside under a spare name in the same folder
+    //   2. move the new file into its place (on failure, step 1 is undone)
+    //   3. send the set-aside original to the bin (on failure, both are undone)
+    const aside = setAsidePath(source, item.req.id)
+    try {
+      await rename(source, aside)
+    } catch {
+      throw new Error('The original is in use by another program, so it was not replaced. Close it and try again.')
     }
-    return { note, replaced, finalPath: plan.finalPath }
+    try {
+      await rename(temp, source)
+    } catch (e) {
+      await rename(aside, source)
+      throw e
+    }
+    try {
+      await this.deps.trash(aside)
+    } catch {
+      // Put things back exactly as they were: original in place, new file gone.
+      await rename(source, temp).catch(() => undefined)
+      await rename(aside, source)
+      throw new Error(`The original could not be moved to the ${BIN_NAME}, so it was not replaced`)
+    }
+    await stamp()
+    return { replaced: true, finalPath: source, trashedAs: aside }
   }
 
-  private record(item: QueueItem, output: string, outputBytes: number, replaced: boolean, copied = false): void {
+  private record(item: QueueItem, output: string, outputBytes: number, replaced: boolean, copied = false, trashedAs?: string): void {
     if (!this.deps.history) return
     const { req } = item
     const origin = req.origin ?? 'app'
@@ -423,6 +482,7 @@ export class JobQueue {
       outputBytes,
       replaced,
       copied: copied || undefined,
+      trashedAs: trashedAs && !samePath(trashedAs, req.filePath) ? trashedAs : undefined,
       sourceMtimeMs: item.sourceMtimeMs ?? 0,
       finishedAt: Date.now(),
     }
@@ -455,8 +515,8 @@ export class JobQueue {
     this.emit(item, true, { compressedSizeBytes: req.sizeBytes, outputPath, note })
   }
 
-  private complete(item: QueueItem, bytes: number, outputPath: string, note: string | undefined, replaced: boolean): void {
-    this.record(item, outputPath, bytes, replaced)
+  private complete(item: QueueItem, bytes: number, outputPath: string, note: string | undefined, replaced: boolean, trashedAs?: string): void {
+    this.record(item, outputPath, bytes, replaced, false, trashedAs)
     item.status = 'completed'
     item.percent = 100
     item.remaining = 0

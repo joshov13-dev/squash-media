@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">SquashMedia</title>
+  <desc id="d">A shelf price tag: was 14.6 MB, now 81 KB, with a yellow sticker saying 99% smaller.</desc>
+  <defs>
+    <filter id="lift" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+    <filter id="stick" x="-20%" y="-20%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Grocer green, with the shelf edge along the bottom. -->
+  <rect width="1280" height="320" fill="#145c43"/>
+  <rect y="262" width="1280" height="58" fill="#0f4a36"/>
+  <rect y="262" width="1280" height="2" fill="#2b7a5d"/>
+
+  <!-- The mark. -->
+  <g transform="translate(88 96) scale(4)">
+    <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8.1a2.5 2.5 0 0 1 1.77.73l5.4 5.4a2.5 2.5 0 0 1 0 3.54l-7.9 7.9a2.5 2.5 0 0 1-3.54 0l-5.4-5.4A2.5 2.5 0 0 1 3 13.4z" fill="#ffffff"/>
+    <circle cx="7.6" cy="7.6" r="1.6" fill="#145c43"/>
+    <rect x="9.6" y="11.2" width="8.4" height="5.2" rx="1" transform="rotate(-45 13.8 13.8)" fill="#ffd23a"/>
+  </g>
+
+  <text x="200" y="150" fill="#ffffff" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="64" font-weight="700">SquashMedia</text>
+  <text x="202" y="198" fill="#c9e6d8" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="26">Smaller photos and videos, on your own computer.</text>
+
+  <!-- The shelf tag hanging off the shelf edge. -->
+  <g transform="translate(880 92)" filter="url(#lift)">
+    <rect width="300" height="150" rx="8" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="299" height="149" rx="7.5" fill="none" stroke="#d1d6db"/>
+  </g>
+  <g transform="translate(880 92)" font-family="'Barlow Condensed','Bahnschrift SemiCondensed','DIN Alternate','Arial Narrow',sans-serif" text-anchor="end">
+    <text x="28" y="50" fill="#444b50" font-size="28" font-weight="600" text-anchor="start" textLength="96" lengthAdjust="spacingAndGlyphs">14.6 MB</text>
+    <line x1="26" y1="41" x2="126" y2="41" stroke="#62696e" stroke-width="2.5"/>
+    <text x="270" y="122" fill="#14181a" font-size="66" font-weight="700">81 KB</text>
+  </g>
+  <g transform="translate(1172 62) rotate(-4)" filter="url(#stick)">
+    <rect x="-64" y="0" width="128" height="58" rx="4" fill="#ffd23a"/>
+    <text x="0" y="42" fill="#141414" text-anchor="middle" font-family="'Barlow Condensed','Bahnschrift SemiCondensed','DIN Alternate','Arial Narrow',sans-serif" font-size="40" font-weight="700">−99%</text>
+  </g>
+</svg>

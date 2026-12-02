@@ -218,6 +218,10 @@ export interface AppPreferences {
   watchFolders: WatchFolder[]
   /** Adds extra detail to the log file, for reporting a problem. */
   verboseLogging: boolean
+  /** Connected AI apps may use Replace mode. Off unless the person turns it on. */
+  aiCanReplace: boolean
+  /** A version the person chose to skip. Stays quiet until a newer one or Check now. */
+  skippedVersion?: string
 }
 
 export interface UpdateState {
@@ -235,6 +239,10 @@ export interface UpdateState {
   lastChecked?: number
   /** True when this copy downloads and installs updates by itself. */
   selfUpdate: boolean
+  /** Copies that cannot replace themselves: the file downloaded for them, once checked. */
+  filePath?: string
+  /** The release file this copy would download. */
+  fileName?: string
 }
 
 export interface AiAppStatus {
@@ -330,6 +338,8 @@ export type RunOrigin = 'app' | 'watch' | 'cli' | 'ai'
 
 export interface JobRequest {
   id: string
+  /** 1-based position in its batch, for the {n} name token. */
+  batchIndex?: number
   origin?: RunOrigin
   filePath: string
   relativeDir?: string
@@ -383,6 +393,8 @@ export interface HistoryEntry {
   replaced: boolean
   /** The original was copied unchanged (compressing did not help). */
   copied?: boolean
+  /** Replace mode: the name the original had when it went to the bin, if not its own. */
+  trashedAs?: string
   sourceMtimeMs: number
   finishedAt: number
   undone?: boolean

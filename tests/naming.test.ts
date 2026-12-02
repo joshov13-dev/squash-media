@@ -15,6 +15,11 @@ describe('name templates', () => {
     expect(renderName('{NAME}', ctx)).toBe('IMG_0042')
   })
 
+  it('copies $ and braces in real names as they are', () => {
+    expect(renderName('{name}_compressed', { ...ctx, name: "a$'b$&c" })).toBe("a$'b$&c_compressed")
+    expect(renderName('{name}-{folder}', { ...ctx, name: 'x{folder}', folder: '$1' })).toBe('x{folder}-$1')
+  })
+
   it('never returns an empty or unsafe name', () => {
     expect(renderName('', ctx)).toBe('IMG_0042_compressed')
     expect(renderName('a:b*c?', ctx)).toBe('abc')

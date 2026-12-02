@@ -1,13 +1,14 @@
 // A record of every file SquashMedia has written, shared by the app, the
 // command line and the AI server, so any run can be undone later.
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'
 import type { HistoryEntry, HistoryRun, RunOrigin, UndoResult } from '@shared/types'
 import { findInTrash, putBack, type TrashHit, type TrashedOriginal } from '../trash'
 
 /** Oldest runs are dropped past this. */
 const MAX_RUNS = 300
+let tempCounter = 0
 
 export interface HistoryDeps {
   /** Send a file to the bin. */
@@ -15,6 +16,8 @@ export interface HistoryDeps {
   findInTrash?: (original: TrashedOriginal) => Promise<TrashHit | null>
   /** What the bin is called here, for messages. */
   binName?: string
+  /** Told about a background save that failed. It is retried with the next change or flush. */
+  onSaveError?: (error: unknown) => void
 }
 
 export class HistoryStore {
@@ -43,14 +46,23 @@ export class HistoryStore {
     }
   }
 
+  private loading: Promise<HistoryRun[]> | null = null
+
   private async load(): Promise<HistoryRun[]> {
-    if (!this.runs) this.runs = await this.readDisk()
-    return this.runs
+    if (this.runs) return this.runs
+    // Several jobs can finish while the file is still being read; they must all
+    // add to the same list, not each to a copy the next one replaces.
+    this.loading ??= this.readDisk().then((runs) => {
+      this.runs ??= runs
+      return this.runs
+    })
+    return this.loading
   }
 
   /** Newest first. Re-reads the file so runs from the command line show up. */
   async list(limit = 50): Promise<HistoryRun[]> {
-    await this.saving
+    // A failed save leaves its runs dirty; they still show from memory below.
+    await this.saving.catch(() => undefined)
     const disk = await this.readDisk()
     const mine = this.runs ?? []
     const merged = new Map(disk.map((r) => [r.id, r]))
@@ -101,7 +113,13 @@ export class HistoryStore {
       }
       // Find the original before touching anything, so a miss changes nothing.
       const find = this.deps.findInTrash ?? findInTrash
-      const original = await find({ path: entry.source, size: entry.originalBytes, mtimeMs: entry.sourceMtimeMs, trashedAt: entry.finishedAt })
+      const original = await find({
+        // Replace mode sets the original aside under a spare name before binning it.
+        path: entry.trashedAs ?? entry.source,
+        size: entry.originalBytes,
+        mtimeMs: entry.sourceMtimeMs,
+        trashedAt: entry.finishedAt,
+      })
       if (!original) {
         return { ok: false, jobId: entry.jobId, message: `${name} is no longer in the ${this.bin}, so it cannot be put back` }
       }
@@ -125,7 +143,9 @@ export class HistoryStore {
     if (!this.file || this.saveTimer) return
     this.saveTimer = setTimeout(() => {
       this.saveTimer = null
-      void this.flush()
+      // A failed save (disk full, file locked) must never take the app down;
+      // the changes stay dirty and go out with the next save.
+      this.flush().catch((e) => this.deps.onSaveError?.(e))
     }, 300)
   }
 
@@ -138,16 +158,24 @@ export class HistoryStore {
     if (!this.file || !this.dirty.size) return
     const file = this.file
     const write = async (): Promise<void> => {
-      const mine = new Map((this.runs ?? []).filter((r) => this.dirty.has(r.id)).map((r) => [r.id, r]))
-      this.dirty.clear()
+      if (!this.dirty.size) return
+      const ids = new Set(this.dirty)
+      const mine = new Map((this.runs ?? []).filter((r) => ids.has(r.id)).map((r) => [r.id, r]))
       const disk = await this.readDisk()
       const merged = [...disk.filter((r) => !mine.has(r.id)), ...mine.values()]
         .sort((a, b) => b.startedAt - a.startedAt)
         .slice(0, MAX_RUNS)
       await mkdir(dirname(file), { recursive: true })
-      const temp = `${file}.${process.pid}.tmp`
-      await writeFile(temp, JSON.stringify({ version: 1, runs: merged }))
-      await rename(temp, file)
+      const temp = `${file}.${process.pid}.${++tempCounter}.tmp`
+      try {
+        await writeFile(temp, JSON.stringify({ version: 1, runs: merged }))
+        await rename(temp, file)
+      } catch (e) {
+        await rm(temp, { force: true }).catch(() => undefined)
+        throw e
+      }
+      // Only now are these runs safely on disk. Runs changed again meanwhile stay dirty.
+      for (const id of ids) this.dirty.delete(id)
     }
     this.saving = this.saving.then(write, write)
     await this.saving

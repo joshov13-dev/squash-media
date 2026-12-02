@@ -171,10 +171,13 @@ export class FolderWatcher {
     } catch {
       return
     }
+    const subfolders: Promise<void>[] = []
     for (const entry of entries) {
       const path = join(root, entry.name)
       if (entry.isDirectory()) {
-        if (!SEED_SKIP_DIRS.has(entry.name)) void this.seedExisting(path, depth + 1)
+        // Wait for subfolders too: until they are listed, an early event for a
+        // file already inside one would look new and get compressed.
+        if (!SEED_SKIP_DIRS.has(entry.name)) subfolders.push(this.seedExisting(path, depth + 1))
         continue
       }
       if (!entry.isFile() || !isCandidate(path)) continue
@@ -182,6 +185,7 @@ export class FolderWatcher {
       this.reported.add(key)
       this.pending.delete(key)
     }
+    await Promise.all(subfolders)
   }
 
   private seen(watchId: string, path: string): void {
@@ -192,7 +196,22 @@ export class FolderWatcher {
     if (!this.timer) this.timer = setInterval(() => void this.poll(), this.pollMs)
   }
 
+  private polling = false
+
   private async poll(): Promise<void> {
+    // On a busy machine a poll can take longer than the interval. Two running
+    // at once would both see a file settle and report it twice, so it would
+    // be compressed twice.
+    if (this.polling) return
+    this.polling = true
+    try {
+      await this.pollOnce()
+    } finally {
+      this.polling = false
+    }
+  }
+
+  private async pollOnce(): Promise<void> {
     const ready = new Map<string, string[]>()
     for (const [key, p] of [...this.pending]) {
       // Written by SquashMedia while it waited.
@@ -211,6 +230,8 @@ export class FolderWatcher {
       p.size = s.size
       p.mtimeMs = s.mtimeMs
       if (p.steady < this.steadyChecks || !(await readable(p.path))) continue
+      // It may have been reported, or turned out to be our own output, while we waited.
+      if (this.reported.has(key) || !this.pending.has(key)) continue
       this.pending.delete(key)
       this.reported.add(key)
       ready.set(p.watchId, [...(ready.get(p.watchId) ?? []), p.path])

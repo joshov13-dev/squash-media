@@ -134,8 +134,18 @@ export async function loadImage(filePath: string, data?: Buffer): Promise<Loaded
   }
 }
 
+/**
+ * Largest picture SquashMedia opens: about 268 megapixels (16383 × 16383),
+ * sharp's own default. Decoding takes about 4 bytes a pixel, and up to four
+ * photos run at once inside the app's main process, so far bigger pictures
+ * could run it out of memory and take every job down with it.
+ */
+export const MAX_INPUT_PIXELS = 16383 * 16383
+
+// 'truncated' still lets through the small defects phones and editors leave in
+// files, but stops a cut-off download from coming out half grey and looking done.
 function openImage(img: LoadedImage): Sharp {
-  return sharp(img.input, { ...img.options, failOn: 'none', limitInputPixels: false })
+  return sharp(img.input, { ...img.options, failOn: 'truncated', limitInputPixels: MAX_INPUT_PIXELS })
 }
 
 // ---------------------------------------------------------------------------
@@ -354,8 +364,27 @@ export async function compressLoaded(
 export async function compressImage(filePath: string, config: ImageJobConfig): Promise<CompressResult & { originalBytes: number }> {
   const original = await readFile(filePath)
   const img = await loadImage(filePath, original)
-  const result = await compressLoaded(img, original, config)
-  return { ...result, originalBytes: original.length }
+  try {
+    const result = await compressLoaded(img, original, config)
+    return { ...result, originalBytes: original.length }
+  } catch (e) {
+    throw await explainDecodeError(img, e)
+  }
+}
+
+/**
+ * libvips keeps one error buffer per process, so when several photos run at
+ * once a failing file can come back as a bare "Unknown error". Decode it again
+ * on its own to get the real reason (usually a damaged or cut-off file).
+ */
+async function explainDecodeError(img: LoadedImage, e: unknown): Promise<unknown> {
+  if (!(e instanceof Error) || !/^unknown error$/i.test(e.message.trim())) return e
+  try {
+    await openImage(img).raw().toBuffer()
+  } catch (again) {
+    if (again instanceof Error && again.message.trim() && !/^unknown error$/i.test(again.message.trim())) return again
+  }
+  return e
 }
 
 // ---------------------------------------------------------------------------

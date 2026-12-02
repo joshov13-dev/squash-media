@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatBytes, savingsPercent } from '@shared/format'
 import type { ImageInfo, ImageJobConfig, ImagePreviewResult, MediaJob } from '@shared/types'
-import { api } from '@renderer/lib/api'
+import { api, ipcMessage } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/cn'
 import { formatName } from '@renderer/lib/describe'
 import { effectiveImageConfig } from '@renderer/lib/effective'
@@ -26,7 +26,7 @@ let requestCounter = 0
 /** Above this many pixels a quick low-resolution encode is shown first. */
 const QUICK_THRESHOLD = 2_000_000
 
-const message = (e: unknown): string => (e instanceof Error ? e.message : String(e))
+const message = ipcMessage
 
 /** The source image, loaded once per file. */
 function useOriginal(filePath: string): { url?: string; error?: string } {
@@ -168,8 +168,18 @@ export function ImagePreview({ job }: { job: MediaJob & { info: ImageInfo } }) {
         <Stat label={result?.exact === false ? 'Estimated' : 'Compressed'}>
           {result ? `${result.exact ? '' : '≈ '}${formatBytes(result.estimatedBytes)}` : loading ? 'Encoding...' : '...'}
         </Stat>
-        <Stat label="Saving" className={pct > 0 ? 'text-sage' : pct < 0 ? 'text-brick' : undefined}>
-          {result ? (pct >= 0 ? `${pct}%` : `+${-pct}% larger`) : '...'}
+        <Stat label="Saving" className={pct < 0 ? 'text-ink-3' : undefined}>
+          {result ? (
+            pct > 0 ? (
+              <span className="tag-num rounded-sm bg-sticker px-1.5 py-0.5 text-[14px] font-bold text-on-sticker">−{pct}%</span>
+            ) : pct === 0 ? (
+              'none'
+            ) : (
+              `+${-pct}% larger`
+            )
+          ) : (
+            '...'
+          )}
         </Stat>
         <Stat label="Output">
           {result
