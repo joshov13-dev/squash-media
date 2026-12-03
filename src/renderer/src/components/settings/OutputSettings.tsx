@@ -33,9 +33,13 @@ export function OutputSettings() {
             if (mode === 'folder' && !output.folder) void chooseFolder()
           }}
           options={[
-            { value: 'suffix', label: 'Same folder' },
-            { value: 'folder', label: 'Other folder' },
-            { value: 'overwrite', label: 'Replace' },
+            { value: 'suffix', label: 'Same folder', hint: 'New files go next to the originals with a new name. Originals are kept.' },
+            { value: 'folder', label: 'Other folder', hint: 'All new files go in a folder you choose. Originals are kept.' },
+            {
+              value: 'overwrite',
+              label: 'Replace',
+              hint: `New files take the originals’ place. Originals go to the ${binName()} and History can bring them back.`,
+            },
           ]}
         />
         {output.mode === 'suffix' && <NameTemplate />}

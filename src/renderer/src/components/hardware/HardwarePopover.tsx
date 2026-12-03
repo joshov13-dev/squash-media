@@ -5,6 +5,7 @@ import type { EncoderMode, VideoCodec } from '@shared/types'
 import { cn } from '@renderer/lib/cn'
 import { useSystem } from '@renderer/store/systemStore'
 import { FFMPEG_MISSING } from '@shared/messages'
+import { POPUP_COLLISION } from '../ui/controls'
 
 const MODES: EncoderMode[] = window.api.platform === 'darwin' ? ['cpu', 'videotoolbox'] : ['cpu', 'nvenc', 'qsv', 'amf']
 const MODE_NAMES: Record<EncoderMode, string> = { cpu: 'CPU', nvenc: 'NVENC', qsv: 'QSV', amf: 'AMF', videotoolbox: 'VideoToolbox' }
@@ -25,6 +26,7 @@ export function HardwarePopover({ children }: { children: ReactNode }) {
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          collisionPadding={POPUP_COLLISION}
           side="top"
           align="start"
           sideOffset={8}

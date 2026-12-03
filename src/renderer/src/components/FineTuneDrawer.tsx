@@ -28,8 +28,9 @@ export function FineTuneDrawer() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/25" />
-        <Dialog.Content className="fixed top-0 right-0 bottom-0 z-50 flex w-[380px] flex-col border-l border-line bg-panel shadow-[-16px_0_40px_-16px_rgba(0,0,0,0.35)] outline-none motion-safe:animate-[drawer-in_200ms_cubic-bezier(0.16,1,0.3,1)]">
+        {/* Starts below the title bar: the window buttons are drawn over the top 44 px on Windows and Linux. */}
+        <Dialog.Overlay className="fixed inset-x-0 top-11 bottom-0 z-40 bg-black/25" />
+        <Dialog.Content className="fixed top-11 right-0 bottom-0 z-50 flex w-[380px] flex-col border-l border-line bg-panel shadow-[-16px_0_40px_-16px_rgba(0,0,0,0.35)] outline-none motion-safe:animate-[drawer-in_200ms_cubic-bezier(0.16,1,0.3,1)]">
           <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-2">
             <Dialog.Title className="flex-1 text-[15px] font-semibold text-ink">Fine-tune</Dialog.Title>
             <Dialog.Close className="rounded-md p-1 text-ink-3 hover:bg-hover hover:text-ink" aria-label="Close">

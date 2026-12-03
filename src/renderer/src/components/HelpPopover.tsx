@@ -4,6 +4,7 @@ import { exampleName } from '@shared/naming'
 import type { OutputSettings } from '@shared/types'
 import { useSettings } from '@renderer/store/settingsStore'
 import { useSystem } from '@renderer/store/systemStore'
+import { POPUP_COLLISION } from './ui/controls'
 
 export function whereFilesGo(output: OutputSettings): string {
   if (output.mode === 'folder' && output.folder) {
@@ -53,6 +54,7 @@ export function HelpPopover() {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          collisionPadding={POPUP_COLLISION}
           align="end"
           sideOffset={6}
           className="z-50 w-[400px] rounded-lg border border-line bg-raised p-5 text-[12px] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)]"
@@ -68,7 +70,8 @@ export function HelpPopover() {
             ))}
           </ol>
           <p className="mt-3 leading-relaxed text-ink-3">
-            Fine-tune has every setting. To give one file its own settings, select it, open Fine-tune and choose “This photo only” or “This video only”.
+            Fine-tune has every setting. Rest the mouse on an option to see what it does. Pick Custom to save your own settings as presets. To give one file its
+            own settings, select it, open Fine-tune and choose “This photo only” or “This video only”.
           </p>
 
           <h4 className="mt-5 font-display text-[13px] font-semibold text-ink">Keyboard</h4>

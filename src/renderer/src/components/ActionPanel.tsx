@@ -1,4 +1,18 @@
-import { Feather, FolderOpen, Gem, Mail, MessageCircle, MonitorPlay, Play, Share2, Shrink, SlidersHorizontal, Square, type LucideIcon } from 'lucide-react'
+import {
+  Bookmark,
+  Feather,
+  FolderOpen,
+  Gem,
+  Mail,
+  MessageCircle,
+  MonitorPlay,
+  Play,
+  Share2,
+  Shrink,
+  SlidersHorizontal,
+  Square,
+  type LucideIcon,
+} from 'lucide-react'
 import { formatBytes } from '@shared/format'
 import { exampleName } from '@shared/naming'
 import { goalDescription, GOALS } from '@shared/presets'
@@ -7,6 +21,7 @@ import { api } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/cn'
 import { useQueue, useQueueKinds, useRunState } from '@renderer/store/queueStore'
 import { useSettings } from '@renderer/store/settingsStore'
+import { CustomPresets } from './CustomPresets'
 import { binName } from './HelpPopover'
 import { Button, onRadioKeys, Segmented, Tip } from './ui/controls'
 
@@ -28,6 +43,7 @@ function Heading({ children }: { children: string }) {
 export function ActionPanel() {
   const goalId = useSettings((s) => s.goalId)
   const applyGoal = useSettings((s) => s.applyGoal)
+  const chooseCustom = useSettings((s) => s.chooseCustom)
   const output = useSettings((s) => s.output)
   const setOutput = useSettings((s) => s.setOutput)
   const setFineTuneOpen = useSettings((s) => s.setFineTuneOpen)
@@ -40,7 +56,8 @@ export function ActionPanel() {
   const { running, runnable } = useRunState()
   const hasJobs = useQueue((s) => s.jobs.length > 0)
   const where: OutputMode = output.mode === 'folder' && output.folder ? 'folder' : output.mode === 'overwrite' ? 'overwrite' : 'suffix'
-  const custom = !GOALS.some((g) => g.id === goalId)
+  const activeGoal = GOALS.find((g) => g.id === goalId)
+  const custom = !activeGoal
 
   const chooseFolder = async (): Promise<void> => {
     const folder = await api.chooseOutputFolder()
@@ -69,7 +86,7 @@ export function ActionPanel() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    tabIndex={active || (custom && goal === GOALS[0]) ? 0 : -1}
+                    tabIndex={active ? 0 : -1}
                     aria-label={goal.name}
                     onClick={() => applyGoal(goal)}
                     className={cn(
@@ -83,8 +100,26 @@ export function ActionPanel() {
                 </Tip>
               )
             })}
+            <Tip label="Your own settings. Save them as presets to use again with one click.">
+              {/** biome-ignore lint/a11y/useSemanticElements: styled ARIA role on purpose; revisit with the UI kit */}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={custom}
+                tabIndex={custom ? 0 : -1}
+                aria-label="Custom"
+                onClick={chooseCustom}
+                className={cn(
+                  'flex h-[68px] flex-col items-center justify-center gap-1.5 rounded-lg border text-[12px] font-medium transition-colors',
+                  custom ? 'border-ember bg-ember-3 text-ink' : 'border-line bg-raised text-ink-2 hover:border-ink-3 hover:text-ink',
+                )}
+              >
+                <Bookmark size={18} strokeWidth={1.75} className={custom ? 'text-ember' : 'text-ink-3'} />
+                Custom
+              </button>
+            </Tip>
           </div>
-          {custom && <p className="text-[12px] text-ember">Using your own settings from Fine-tune.</p>}
+          {activeGoal ? <p className="text-[12px] leading-snug text-ink-3">{goalDescription(activeGoal, kinds)}</p> : <CustomPresets />}
         </section>
 
         <section className="space-y-2.5">
