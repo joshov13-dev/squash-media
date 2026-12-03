@@ -282,3 +282,35 @@ export function goalDescription(goal: Goal, has: { photos: boolean; videos: bool
   if (has.videos && !has.photos) return goal.videos
   return goal.description
 }
+
+/**
+ * A Custom preset: the user's own photo and video settings, saved under a
+ * name and offered behind the Custom tile. Saved in the renderer's store.
+ */
+export interface SavedSetup {
+  id: string
+  name: string
+  image: ImageJobConfig
+  video: VideoJobConfig
+}
+
+/** The video settings a saved setup describes. The encoder and location choice belong to this computer and the user, not to the preset. */
+function comparableVideo(v: VideoJobConfig): Omit<VideoJobConfig, 'encoderMode' | 'keepLocation'> {
+  const { encoderMode: _e, keepLocation: _k, ...rest } = v
+  return rest
+}
+
+/** Whether the current settings still match a saved setup, so the app can offer to update it. */
+export function matchesSetup(setup: SavedSetup, image: ImageJobConfig, video: VideoJobConfig): boolean {
+  return sameValue(setup.image, image) && sameValue(comparableVideo(setup.video), comparableVideo(video))
+}
+
+/** Deep equality for plain settings objects, ignoring key order and keys set to undefined. */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  const ka = Object.keys(a).filter((k) => (a as Record<string, unknown>)[k] !== undefined)
+  const kb = Object.keys(b).filter((k) => (b as Record<string, unknown>)[k] !== undefined)
+  if (ka.length !== kb.length) return false
+  return ka.every((k) => sameValue((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]))
+}

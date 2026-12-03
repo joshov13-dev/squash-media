@@ -15,6 +15,23 @@ const QUICK_TARGETS: Array<{ label: string; bytes: number }> = [
   { label: '100 MB', bytes: 100 * MB },
 ]
 
+const CODEC_DETAIL: Record<VideoCodec, string> = { h264: 'plays anywhere', hevc: 'half the size', av1: 'smallest', vp9: 'websites' }
+
+const CODEC_SUMMARY: Record<VideoCodec, string> = {
+  h264: 'H.264 plays on every phone, TV, browser and editor. Files are bigger than with the newer codecs.',
+  hevc: 'H.265 makes files about half the size of H.264. Plays on recent phones, TVs and computers.',
+  av1: 'AV1 makes the smallest files. Slow without a recent graphics card, and older devices cannot play it.',
+  vp9: 'VP9 is for websites. Smaller than H.264 and plays in every browser.',
+}
+
+/** A plain word for a rate factor, relative to the codec's usual range. */
+function crfWord(crf: number, [low, high]: [number, number]): string {
+  if (crf < low) return 'very high quality'
+  if (crf <= (low + high) / 2) return 'high quality'
+  if (crf <= high) return 'good'
+  return 'visibly softer'
+}
+
 const ENCODER_SHORT: Record<EncoderMode, string> = { cpu: 'CPU', nvenc: 'NVENC', qsv: 'QSV', amf: 'AMF', videotoolbox: 'Apple' }
 
 export function VideoSettings() {
@@ -56,6 +73,7 @@ export function VideoSettings() {
   const codecOptions = (Object.keys(CODECS) as VideoCodec[]).map((codec) => ({
     value: codec,
     label: CODECS[codec].label,
+    detail: CODEC_DETAIL[codec],
     disabled: hardware ? hardware.encoderSupport[codec].length === 0 : false,
   }))
 
@@ -74,26 +92,28 @@ export function VideoSettings() {
         onDeletePreset={deletePreset}
       />
       {editor.job && <TrimControl job={editor.job as MediaJob & { info: VideoInfo }} />}
-      <Section title="Format">
+      <Section title="Format" info="The codec decides how small the video gets and what can play it. The file type is the container it is saved in.">
+        <p className="text-[12px] leading-snug text-ink-3">{CODEC_SUMMARY[video.codec]}</p>
         <div className="grid grid-cols-[1fr_96px] gap-2">
           <Field label="Codec">
             <Select ariaLabel="Codec" value={video.codec} onChange={(codec) => setVideo({ codec })} options={codecOptions} />
           </Field>
-          <Field label="Container">
+          <Field label="File type" info="MP4 plays almost everywhere. MKV suits PC players but some phones and TVs skip it. WebM is for websites.">
             <Select
               ariaLabel="Container"
               value={video.container}
               onChange={(container) => setVideo({ container })}
               options={[
-                { value: 'mp4', label: 'MP4' },
-                { value: 'mkv', label: 'MKV' },
-                { value: 'webm', label: 'WebM' },
+                { value: 'mp4', label: 'MP4', detail: 'most devices' },
+                { value: 'mkv', label: 'MKV', detail: 'PC players' },
+                { value: 'webm', label: 'WebM', detail: 'websites' },
               ]}
             />
           </Field>
         </div>
         <Field
           label="Encoder"
+          info="What does the work. A graphics card is many times faster. The CPU is slower but makes the smallest files. Auto picks for you."
           value={video.encoderMode === 'auto' ? (resolved === 'cpu' ? 'using the CPU' : `using ${ENCODER_SHORT[resolved]}`) : undefined}
           hint={
             hwEncoder
@@ -105,40 +125,40 @@ export function VideoSettings() {
         </Field>
         <Field
           label="Speed"
+          info="Slower takes longer but makes smaller files at the same quality. It does not change how good the video looks."
           hint={
-            hwEncoder
-              ? 'The graphics card is fast at every setting; slower gives slightly better quality.'
-              : 'Slower presets squeeze harder at the same quality.'
+            hwEncoder ? 'The graphics card is fast at every setting. Slower gives slightly smaller files.' : 'Medium is a good balance of time and file size.'
           }
         >
           <Segmented
             value={video.preset}
             onChange={(preset) => setVideo({ preset })}
             options={[
-              { value: 'ultrafast', label: 'Fastest' },
-              { value: 'fast', label: 'Fast' },
-              { value: 'medium', label: 'Medium' },
-              { value: 'slow', label: 'Slow' },
+              { value: 'ultrafast', label: 'Fastest', hint: 'Quickest, but the biggest files.' },
+              { value: 'fast', label: 'Fast', hint: 'Quick, with files a little bigger than Medium.' },
+              { value: 'medium', label: 'Medium', hint: 'A good balance of time and size.' },
+              { value: 'slow', label: 'Slow', hint: 'About twice as long as Medium for slightly smaller files.' },
             ]}
           />
         </Field>
       </Section>
 
-      <Section title="Quality">
+      <Section title="Quality" info="Choose how good it looks, a size it must fit in, or a fixed bitrate. Quality is right for most people.">
         <Segmented
           value={video.rateControl}
           onChange={(rateControl) => setVideo({ rateControl })}
           options={[
-            { value: 'crf', label: 'Quality' },
-            { value: 'targetSize', label: 'Target size' },
-            { value: 'bitrate', label: 'Bitrate' },
+            { value: 'crf', label: 'Quality', hint: 'You choose how good it looks. Each video gets the size that needs. Best for most uses.' },
+            { value: 'targetSize', label: 'Target size', hint: 'You choose the file size, for example to fit an upload limit. Quality is set to fit.' },
+            { value: 'bitrate', label: 'Bitrate', hint: 'A fixed amount of data per second. For streaming, or when a site asks for a bitrate.' },
           ]}
         />
         {video.rateControl === 'crf' && (
           <Field
             label={video.codec === 'h264' || video.codec === 'hevc' ? 'Rate factor (RF)' : 'CRF'}
-            value={video.crf}
-            hint={`Lower means better quality and bigger files. ${spec.sweetSpot[0]} to ${spec.sweetSpot[1]} is the sweet spot for ${spec.label}.`}
+            value={`${video.crf} · ${crfWord(video.crf, spec.sweetSpot)}`}
+            hint={`Lower looks better but makes bigger files. ${spec.sweetSpot[0]} to ${spec.sweetSpot[1]} (the shaded part) suits most videos.`}
+            info="Unlike photos, lower numbers mean better quality here. A change of about 6 roughly halves or doubles the file size."
           >
             <Slider
               ariaLabel="Constant rate factor"
@@ -175,7 +195,7 @@ export function VideoSettings() {
           </Field>
         )}
         {video.rateControl === 'bitrate' && (
-          <Field label="Average video bitrate">
+          <Field label="Average video bitrate" hint="About 5,000 kbps suits 1080p and 2,500 kbps suits 720p.">
             <NumberInput
               ariaLabel="Bitrate"
               value={video.targetBitrateKbps}
@@ -191,7 +211,9 @@ export function VideoSettings() {
           <Toggle
             label="Two-pass encoding"
             hint={
-              twoPassPossible ? 'Analyses the video first so the bitrate goes where it is needed.' : 'Graphics card and AV1 encoders do a single pass here.'
+              twoPassPossible
+                ? 'Reads the video once first, so busy scenes get more data and still ones less. Better quality, about twice as long.'
+                : 'Not available with a graphics card or AV1.'
             }
             checked={video.twoPass && twoPassPossible}
             disabled={!twoPassPossible}
@@ -200,7 +222,10 @@ export function VideoSettings() {
         )}
       </Section>
 
-      <Section title="Picture">
+      <Section
+        title="Picture"
+        info="Smaller pictures and fewer frames per second make much smaller files. Phones often film in 4K at 60 fps, more than most people need."
+      >
         <div className="grid grid-cols-2 gap-2">
           <Field label="Resolution">
             <Select
@@ -211,9 +236,9 @@ export function VideoSettings() {
                 { value: 'original', label: 'Original' },
                 { value: '2160p', label: '4K (2160p)' },
                 { value: '1440p', label: '1440p' },
-                { value: '1080p', label: '1080p' },
-                { value: '720p', label: '720p' },
-                { value: '480p', label: '480p' },
+                { value: '1080p', label: '1080p', detail: 'Full HD' },
+                { value: '720p', label: '720p', detail: 'phones' },
+                { value: '480p', label: '480p', detail: 'tiny' },
               ]}
             />
           </Field>
@@ -231,10 +256,10 @@ export function VideoSettings() {
             />
           </Field>
         </div>
-        <p className="text-[12px] text-ink-3">Never upscales. Portrait videos are capped on their short side.</p>
+        <p className="text-[12px] text-ink-3">Never makes a video bigger. Upright phone videos are measured on their short side.</p>
       </Section>
 
-      <Section title="Audio">
+      <Section title="Audio" info="Sound is a small part of most videos. Copy keeps it exactly as it is.">
         <div className="grid grid-cols-2 gap-2">
           <Field label="Codec">
             <Select
@@ -242,14 +267,14 @@ export function VideoSettings() {
               value={video.audioCodec}
               onChange={(audioCodec) => setVideo({ audioCodec })}
               options={[
-                { value: 'copy', label: 'Passthrough' },
-                { value: 'aac', label: 'AAC', disabled: video.container === 'webm' },
-                { value: 'opus', label: 'Opus' },
+                { value: 'copy', label: 'Copy', detail: 'unchanged' },
+                { value: 'aac', label: 'AAC', detail: 'plays anywhere', disabled: video.container === 'webm' },
+                { value: 'opus', label: 'Opus', detail: 'smaller' },
                 { value: 'none', label: 'No audio' },
               ]}
             />
           </Field>
-          <Field label="Bitrate">
+          <Field label="Bitrate" info="128 kbps is fine for speech and most music. Use 160 or more for music you care about.">
             <Select
               ariaLabel="Audio bitrate"
               value={String(video.audioBitrateKbps)}
@@ -260,7 +285,7 @@ export function VideoSettings() {
         </div>
         <Toggle
           label="Downmix to stereo"
-          hint="Folds surround sound into two channels."
+          hint="Turns surround sound into left and right. Smaller, and fine for phones and headphones."
           checked={video.downmixStereo}
           disabled={video.audioCodec === 'copy' || video.audioCodec === 'none'}
           onChange={(downmixStereo) => setVideo({ downmixStereo })}

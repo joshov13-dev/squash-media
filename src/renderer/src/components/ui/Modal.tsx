@@ -39,7 +39,7 @@ export function ModalBody({
       <Dialog.Overlay className="fixed inset-0 z-40 bg-ground/75" />
       <Dialog.Content
         style={{ width }}
-        className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] max-w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-line bg-raised shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] outline-none"
+        className="fixed top-[calc(50%+22px)] left-1/2 z-50 flex max-h-[min(85vh,calc(100vh-104px))] max-w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-line bg-raised shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] outline-none"
       >
         <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <Dialog.Title className="font-display text-[16px] font-semibold text-ink">{title}</Dialog.Title>

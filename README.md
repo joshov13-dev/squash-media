@@ -104,7 +104,7 @@ The checksum check proves the file arrived whole and matches what the release li
 3. Click a photo to compare the original with the result. For a video, click **Preview sample**.
 4. Press **Compress**. Each file's tag counts up, then shows its new size and the saving. New files are saved next to the originals with `_compressed` added to the name.
 
-Everything else (format, quality, size limits, trimming videos, file names) is under **Fine-tune**. The [user guide](docs/USER-GUIDE.md) goes through each step with screenshots.
+Everything else (format, quality, size limits, trimming videos, file names) is under **Fine-tune**, and the **Custom** tile saves your own settings as presets. The [user guide](docs/USER-GUIDE.md) goes through each step with screenshots.
 
 ## More screenshots
 
