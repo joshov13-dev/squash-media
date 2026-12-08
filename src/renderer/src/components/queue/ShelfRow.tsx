@@ -9,7 +9,7 @@ import { effectiveImageConfig, effectiveVideoConfig } from '@renderer/lib/effect
 import { ACTIVE, useQueue } from '@renderer/store/queueStore'
 import { useSettings } from '@renderer/store/settingsStore'
 import { useSystem } from '@renderer/store/systemStore'
-import { IconButton, Tip } from '../ui/controls'
+import { IconButton, POPUP_COLLISION, Tip } from '../ui/controls'
 import { ShelfTag } from './ShelfTag'
 
 function Thumb({ job }: { job: MediaJob }) {
@@ -74,6 +74,7 @@ function FailedTag({ job }: { job: MediaJob }) {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          collisionPadding={POPUP_COLLISION}
           side="left"
           sideOffset={8}
           className="z-50 w-72 space-y-2 rounded-lg border border-line bg-raised p-3 text-[12px] leading-snug text-ink shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)]"

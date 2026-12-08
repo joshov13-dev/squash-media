@@ -2,7 +2,7 @@ import * as RadixSelect from '@radix-ui/react-select'
 import * as RadixSlider from '@radix-ui/react-slider'
 import * as RadixSwitch from '@radix-ui/react-switch'
 import * as RadixTooltip from '@radix-ui/react-tooltip'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Info } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { cn } from '@renderer/lib/cn'
 
@@ -59,6 +59,13 @@ export function IconButton({ label, className, children, ...props }: ButtonHTMLA
 // Tooltip
 // ---------------------------------------------------------------------------
 
+/**
+ * Space pop-ups keep from the window edges. The top allows for the 44 px
+ * title bar, where Windows and Linux draw the minimise, maximise and close
+ * buttons over the page, so anything placed there would be hidden.
+ */
+export const POPUP_COLLISION = { top: 52, right: 8, bottom: 8, left: 8 }
+
 export function Tip({ label, children, side = 'top' }: { label: ReactNode; children: ReactNode; side?: 'top' | 'bottom' | 'left' | 'right' }) {
   if (!label) return <>{children}</>
   return (
@@ -68,12 +75,28 @@ export function Tip({ label, children, side = 'top' }: { label: ReactNode; child
         <RadixTooltip.Content
           side={side}
           sideOffset={6}
+          collisionPadding={POPUP_COLLISION}
           className="z-50 max-w-64 rounded-md bg-primary px-2.5 py-1.5 text-[12px] leading-snug text-on-primary shadow-[0_8px_24px_-6px_rgba(0,0,0,0.4)]"
         >
           {label}
         </RadixTooltip.Content>
       </RadixTooltip.Portal>
     </RadixTooltip.Root>
+  )
+}
+
+/** A small "i" that explains a setting when hovered or focused. */
+export function InfoTip({ label }: { label: ReactNode }) {
+  return (
+    <Tip label={label}>
+      <button
+        type="button"
+        aria-label={typeof label === 'string' ? label : 'More about this setting'}
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-ink-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-ember"
+      >
+        <Info size={12} strokeWidth={2} />
+      </button>
+    </Tip>
   )
 }
 
@@ -322,6 +345,7 @@ export function Select<T extends string>({
         <RadixSelect.Content
           position="popper"
           sideOffset={4}
+          collisionPadding={POPUP_COLLISION}
           className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg bg-raised p-1 shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7)]"
         >
           <RadixSelect.Viewport>
@@ -350,11 +374,27 @@ export function Select<T extends string>({
 // Layout helpers
 // ---------------------------------------------------------------------------
 
-export function Field({ label, value, children, hint }: { label: ReactNode; value?: ReactNode; children: ReactNode; hint?: ReactNode }) {
+export function Field({
+  label,
+  value,
+  children,
+  hint,
+  info,
+}: {
+  label: ReactNode
+  value?: ReactNode
+  children: ReactNode
+  hint?: ReactNode
+  /** A longer explanation, shown from an "i" next to the label. */
+  info?: ReactNode
+}) {
   return (
     <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[12px] font-medium text-ink-2">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1 text-[12px] font-medium text-ink-2">
+          {label}
+          {info && <InfoTip label={info} />}
+        </span>
         {value !== undefined && <span className="num text-[12px] text-ink">{value}</span>}
       </div>
       {children}
@@ -363,11 +403,14 @@ export function Field({ label, value, children, hint }: { label: ReactNode; valu
   )
 }
 
-export function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
+export function Section({ title, children, aside, info }: { title: string; children: ReactNode; aside?: ReactNode; info?: ReactNode }) {
   return (
     <section className="space-y-3 px-4 py-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-[13px] font-semibold text-ink">{title}</h3>
+        <h3 className="flex items-center gap-1.5 font-display text-[13px] font-semibold text-ink">
+          {title}
+          {info && <InfoTip label={info} />}
+        </h3>
         {aside}
       </div>
       {children}

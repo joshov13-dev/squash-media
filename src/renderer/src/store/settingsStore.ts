@@ -11,6 +11,7 @@ import {
   VIDEO_PRESETS,
   type Goal,
   type Preset,
+  type SavedSetup,
 } from '@shared/presets'
 import type { AppPreferences, ImageJobConfig, OutputSettings, VideoJobConfig } from '@shared/types'
 
@@ -28,8 +29,12 @@ interface SettingsState {
   customImagePresets: Preset<ImageJobConfig>[]
   customVideoPresets: Preset<VideoJobConfig>[]
   tab: SettingsTab
-  /** The Quick tab goal the shared settings came from. Null once edited by hand. */
+  /** The Quick tab goal the shared settings came from. Null once edited by hand, or when Custom is picked. */
   goalId: string | null
+  /** The user's own presets behind the Custom tile, each with photo and video settings. */
+  savedSetups: SavedSetup[]
+  /** The Custom preset last loaded or saved. Kept while its settings are edited, so it can be updated. */
+  setupId: string | null
   preferences: AppPreferences
   theme: ThemeChoice
   /** Whether the advanced settings drawer is open. */
@@ -49,10 +54,18 @@ interface SettingsState {
   resetVideo: () => void
   resetOutput: () => void
   applyGoal: (goal: Goal) => void
+  /** Pick the Custom tile: keep the current settings and stop following a goal. */
+  chooseCustom: () => void
+  applySetup: (id: string) => void
+  /** Save the current photo and video settings as a new Custom preset and select it. */
+  saveSetup: (name: string) => void
+  /** Overwrite a Custom preset with the current settings. */
+  updateSetup: (id: string) => void
+  deleteSetup: (id: string) => void
   setPreferences: (patch: Partial<AppPreferences>) => void
   setTheme: (theme: ThemeChoice) => void
   setFineTuneOpen: (open: boolean) => void
-  /** Everything back to how it was on first launch. Saved presets and the theme are kept. */
+  /** Everything back to how it was on first launch. Saved presets, Custom presets and the theme are kept. */
   resetAll: () => void
 }
 
@@ -85,6 +98,8 @@ export const useSettings = create<SettingsState>()(
       customVideoPresets: [],
       tab: 'quick',
       goalId: GOALS[0].id,
+      savedSetups: [],
+      setupId: null,
       preferences: DEFAULT_PREFERENCES,
       theme: 'system',
       fineTuneOpen: false,
@@ -143,7 +158,33 @@ export const useSettings = create<SettingsState>()(
           imagePresetId: goal.imagePresetId ?? null,
           videoPresetId: goal.videoPresetId ?? null,
           goalId: goal.id,
+          setupId: null,
         })),
+      chooseCustom: () => set({ goalId: null }),
+      applySetup: (id) =>
+        set((s) => {
+          const setup = s.savedSetups.find((p) => p.id === id)
+          if (!setup) return {}
+          return {
+            image: { ...setup.image, resize: { ...setup.image.resize } },
+            // Keep this computer's encoder and the user's location choice.
+            video: normaliseVideo(s.video, { ...setup.video, encoderMode: s.video.encoderMode, keepLocation: s.video.keepLocation }),
+            imagePresetId: null,
+            videoPresetId: null,
+            goalId: null,
+            setupId: id,
+          }
+        }),
+      saveSetup: (name) =>
+        set((s) => {
+          const setup: SavedSetup = { id: newId('setup'), name, image: { ...s.image, resize: { ...s.image.resize } }, video: { ...s.video } }
+          return { savedSetups: [...s.savedSetups, setup], setupId: setup.id, goalId: null }
+        }),
+      updateSetup: (id) =>
+        set((s) => ({
+          savedSetups: s.savedSetups.map((p) => (p.id === id ? { ...p, image: { ...s.image, resize: { ...s.image.resize } }, video: { ...s.video } } : p)),
+        })),
+      deleteSetup: (id) => set((s) => ({ savedSetups: s.savedSetups.filter((p) => p.id !== id), setupId: s.setupId === id ? null : s.setupId })),
       setPreferences: (patch) => set((s) => ({ preferences: { ...s.preferences, ...patch } })),
       setTheme: (theme) => set({ theme }),
       setFineTuneOpen: (fineTuneOpen) => set({ fineTuneOpen }),
@@ -155,13 +196,14 @@ export const useSettings = create<SettingsState>()(
           imagePresetId: IMAGE_PRESETS[0].id,
           videoPresetId: VIDEO_PRESETS[0].id,
           goalId: GOALS[0].id,
+          setupId: null,
           preferences: DEFAULT_PREFERENCES,
           tab: 'quick',
         }),
     }),
     {
       name: 'squashmedia-settings',
-      version: 4,
+      version: 5,
       // The drawer always starts closed.
       partialize: (s) => ({ ...s, fineTuneOpen: false }),
       // Version 1 defaulted videos to the CPU. "Auto" uses the graphics card
@@ -176,6 +218,11 @@ export const useSettings = create<SettingsState>()(
         }
         // Version 4 merged the Simple and Normal views into one window.
         if (version < 4) delete (p as Partial<SettingsState> & { view?: unknown }).view
+        // Version 5 added Custom presets (photo and video settings saved together).
+        if (version < 5) {
+          p.savedSetups = []
+          p.setupId = null
+        }
         return p as SettingsState
       },
       // Merge saved settings over defaults so new fields get sensible values.
@@ -188,6 +235,7 @@ export const useSettings = create<SettingsState>()(
           video: { ...current.video, ...p.video },
           output: { ...current.output, ...p.output },
           preferences: { ...current.preferences, ...p.preferences },
+          savedSetups: Array.isArray(p.savedSetups) ? p.savedSetups : current.savedSetups,
         }
       },
     },

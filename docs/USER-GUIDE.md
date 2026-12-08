@@ -62,7 +62,17 @@ Want more control? Click **Fine-tune**. It opens a panel with every setting on t
 | Discord (10 MB), Discord (50 MB) | You're posting a video to Discord. |
 | Email (20 MB) | You're attaching a video to an email. |
 
-If you change settings in Fine-tune, the right-hand side says **Using your own settings from Fine-tune** and no tile is picked. Click a tile to go back.
+Not sure what a setting does? Rest the mouse on an option, or on the small **i** next to a heading, for a plain explanation.
+
+#### Your own presets (Custom)
+
+If you change settings in Fine-tune, the **Custom** tile is picked. To keep those settings for next time:
+
+1. Click **Custom**, then **Change settings** and set photos and videos how you like.
+2. Click **Save current settings as a preset** and give it a name, such as "Holiday videos".
+3. Next time, click **Custom** and then your preset's name. Both the photo and video settings come back.
+
+If you change a setting after picking one of your presets, an **Update** button appears so you can save the change into it. The bin icon next to a preset deletes it. Click any other tile to go back to the ready-made ones.
 
 ### 4. Press Compress
 
